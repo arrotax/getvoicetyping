@@ -1,129 +1,192 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex">
-  <title>Voice Typing Installed</title>
-  <style>
-    :root {
-      --blue: #1769e0;
-      --blue-dark: #0d47a1;
-      --text: #202124;
-      --muted: #5f6368;
-      --line: #d7dce2;
-      --page: #ffffff;
-    }
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Voice Typing — Getting started</title>
+    <link rel="icon" type="image/png" href="mic-128.png">
+    <style>
+      :root {
+        --ink: #17233b;
+        --muted: #5e6a82;
+        --blue: #0e73e8;
+        --blue-dark: #075bbb;
+      }
 
-    * { box-sizing: border-box; }
+      * {
+        box-sizing: border-box;
+      }
 
-    body {
-      margin: 0;
-      color: var(--text);
-      background: var(--page);
-      font-family: Arial, Helvetica, sans-serif;
-      -webkit-font-smoothing: antialiased;
-    }
+      body {
+        min-height: 100vh;
+        min-height: 100dvh;
+        margin: 0;
+        overflow: hidden;
+        color: var(--ink);
+        background: #fff;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      }
 
-    main {
-      width: min(900px, calc(100% - 32px));
-      margin: 0 auto;
-      padding: 24px 0 48px;
-    }
+      main {
+        min-height: 100vh;
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+        padding: clamp(10px, 4vmin, 40px) clamp(10px, 3vmin, 24px) clamp(18px, 10vh, 90px);
+      }
 
-    header {
-      text-align: center;
-      margin-bottom: 18px;
-    }
+      .card {
+        position: relative;
+        z-index: 2;
+        width: min(760px, 100%);
+        padding: 0 clamp(4px, 4vw, 32px);
+        text-align: center;
+      }
 
-    h1 {
-      margin: 0;
-      color: var(--blue-dark);
-      font-size: clamp(32px, 4vw, 44px);
-      line-height: 1.12;
-      letter-spacing: -1.2px;
-      font-weight: 700;
-    }
+      .brand-icon {
+        display: block;
+        width: clamp(34px, 7vmin, 60px);
+        height: clamp(34px, 7vmin, 60px);
+        margin: 0 auto clamp(9px, 2.5vmin, 22px);
+        border-radius: clamp(8px, 1.75vmin, 15px);
+      }
 
-    .step {
-      margin: 0 0 20px;
-      padding: 0;
-    }
+      h1 {
+        margin: 0 0 clamp(9px, 2.4vmin, 20px);
+        font-size: clamp(21px, 4vmin, 36px);
+        line-height: 1.15;
+        letter-spacing: -0.025em;
+      }
 
-    .step-title {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      margin: 0 0 10px;
-      color: var(--text);
-      font-size: clamp(19px, 2.2vw, 24px);
-      line-height: 1.25;
-      font-weight: 700;
-      text-align: center;
-    }
+      .instruction {
+        max-width: 680px;
+        margin: 0 auto;
+        color: var(--muted);
+        font-size: clamp(14px, 2.6vmin, 22px);
+        line-height: 1.48;
+      }
 
-    .step-number {
-      display: inline-grid;
-      flex: 0 0 auto;
-      width: 38px;
-      height: 38px;
-      place-items: center;
-      border-radius: 50%;
-      color: #fff;
-      background: var(--blue);
-      font-size: 21px;
-    }
+      .inline-icon {
+        width: clamp(19px, 3.3vmin, 28px);
+        height: clamp(19px, 3.3vmin, 28px);
+        margin: 0 3px;
+        vertical-align: -0.28em;
+        border-radius: clamp(5px, 0.8vmin, 7px);
+      }
 
-    .screenshot {
-      display: block;
-      width: 100%;
-      height: auto;
-      border: 1px solid #cfd5dc;
-      border-radius: 4px;
-      box-shadow: 0 1px 5px rgba(32, 33, 36, 0.10);
-    }
+      .note {
+        margin: clamp(10px, 3.2vmin, 28px) 0 0;
+        padding-top: 0;
+        color: #718099;
+        font-size: clamp(11px, 1.8vmin, 15px);
+        line-height: 1.55;
+      }
 
-    @media (max-width: 640px) {
-      main { width: min(100% - 20px, 900px); padding: 24px 0 40px; }
-      header { margin-bottom: 18px; }
-      .step { padding: 0; margin-bottom: 20px; }
-      .step-title { gap: 9px; margin-bottom: 10px; }
-      .step-number { width: 32px; height: 32px; font-size: 18px; }
-    }
-  </style>
-</head>
-<body>
-  <main>
-    <header>
-      <h1>Voice Typing Installed</h1>
-    </header>
+      .note p {
+        margin: 0;
+      }
 
-    <section class="step" aria-labelledby="steps-one-two">
-      <h2 class="step-title" id="steps-one-two">
-        Click the puzzle piece (1) in the top right of your browser. Then, click the little pin (2) next to the extension:
-      </h2>
-      <img
-        class="screenshot"
-        src="images/step-1-pin-extension.jpg"
-        width="1274"
-        height="663"
-        alt="Click the Chrome Extensions icon and pin Voice Typing"
-      >
-    </section>
+      .note p + p {
+        margin-top: 7px;
+      }
 
-    <section class="step" aria-labelledby="step-three">
-      <h2 class="step-title" id="step-three">
-        Click the extension button (3) on any page to start using Voice Typing:
-      </h2>
-      <img
-        class="screenshot"
-        src="images/step-2-click-extension.jpg"
-        width="1277"
-        height="660"
-        alt="Click the Voice Typing icon in the Chrome toolbar"
-      >
-    </section>
-  </main>
-</body>
+      .note a {
+        color: var(--blue-dark);
+        font-weight: 650;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 3px;
+      }
+
+      .arrow {
+        position: fixed;
+        z-index: 1;
+        inset: 0;
+        width: 100vw;
+        height: 100dvh;
+        overflow: visible;
+        pointer-events: none;
+      }
+
+      .arrow path {
+        fill: none;
+        stroke: var(--blue);
+        stroke-width: 5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .arrow .shaft {
+        stroke-dasharray: 1;
+        stroke-dashoffset: 1;
+        animation: draw-arrow 1.4s ease-out 0.25s forwards;
+      }
+
+      .arrow .head {
+        opacity: 0;
+        animation: reveal-head 0.35s ease-out 1.35s forwards;
+      }
+
+      @keyframes draw-arrow {
+        to { stroke-dashoffset: 0; }
+      }
+
+      @keyframes reveal-head {
+        to { opacity: 1; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .arrow .shaft {
+          stroke-dashoffset: 0;
+          animation: none;
+        }
+
+        .arrow .head {
+          opacity: 1;
+          animation: none;
+        }
+      }
+
+      @media (max-width: 900px), (max-height: 650px) {
+        body {
+          overflow: hidden;
+        }
+
+        main {
+          padding: clamp(8px, 3vmin, 24px);
+        }
+      }
+
+      @media (max-width: 560px) {
+        .card {
+          padding: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section class="card" aria-labelledby="page-title">
+        <img class="brand-icon" src="mic-128.png" alt="Voice Typing">
+        <h1 id="page-title">Voice Typing is installed</h1>
+        <p class="instruction">
+          Open Google.com or another website. Click where you want the words to appear—for example, a search box, an email, or a message—then click the
+          <img class="inline-icon" src="mic-128.png" alt="Voice Typing">
+          icon in Chrome’s toolbar and start speaking.
+        </p>
+        <div class="note">
+          <p><strong>Note:</strong> Voice Typing does not work in Chrome browser fields such as the address bar.</p>
+          <p>Nowhere to type yet? <a href="https://getvoicetyping.com/">Open the notepad</a>.</p>
+        </div>
+      </section>
+    </main>
+
+    <svg class="arrow" viewBox="0 0 1200 800" preserveAspectRatio="none" aria-hidden="true">
+      <path class="shaft" pathLength="1" d="M 790 300 C 900 245, 1005 145, 1066 42"></path>
+      <g class="head">
+        <path d="M 1066 42 L 1042 55"></path>
+        <path d="M 1066 42 L 1063 69"></path>
+      </g>
+    </svg>
+  </body>
 </html>
