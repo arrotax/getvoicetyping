@@ -24,8 +24,9 @@
  * clipboard, backups, query strings, URL hashes, campaign tags.
  *
  * Nothing is sent when: GC_CODE is empty, the host is not getvoicetyping.com, the browser
- * has Do Not Track on, or this browser opted out (vtStatsOff, set from "Site statistics" in
- * Settings / the privacy policy; it is also how the owner excludes her own visits).
+ * has Do Not Track on, or this browser opted out (vtStatsOff, set from the "Site statistics" button
+ * in the privacy policy - the only place it is offered since 2026-12-14; it is also how the
+ * owner excludes her own visits).
  * GoatCounter's own switch (#toggle-goatcounter -> localStorage skipgc) is honoured too.
  *
  * Stored on the device only when the visitor opts out: localStorage vtStatsOff = "1".
