@@ -1,7 +1,9 @@
 /**
  * Site statistics for getvoicetyping.com - GoatCounter, aggregate counts, no banner.
  *
- * Shared by every page of the site (/, /privacy/, /welcome/), loaded with `defer`.
+ * Shared by every page of the site (/, /privacy/, /welcome/, /feedback/, /uninstalled/), loaded
+ * with `defer`. The two form pages embed a Google Form in a cross-origin frame: they can see
+ * only that the frame reloaded after Submit, never what was typed in it.
  * See tech_instructions.md, "Сайт: статистика GoatCounter".
  *
  * We do not load GoatCounter's count.js: it always sends the query string (and with it any
@@ -45,7 +47,9 @@
     const d = data || {};
     switch (name) {
       case 'extension_store_click':
-        return ['header', 'sidebar'].includes(d.position) ? `store-click-${d.position}` : null;
+        return ['header', 'sidebar', 'uninstalled'].includes(d.position) ? `store-click-${d.position}` : null;
+      case 'form_sent': // /feedback/ and /uninstalled/: the Google Form frame reloaded after Submit
+        return ['feedback', 'uninstall'].includes(d.form) ? `${d.form}-form-sent` : null;
       case 'dictation_started': return 'dictation-started';
       case 'dictation_success': return 'dictation-success';
       case 'dictation_error':
@@ -172,7 +176,7 @@
     }
     panel = el('section', { class: 'vta', role: 'region', 'aria-label': 'Site statistics' });
     panel.appendChild(el('h2', {}, 'Site statistics'));
-    panel.appendChild(el('p', {}, 'We count page views, and in how many visits dictation was started, worked or failed, as totals only: no cookies, no visitor profiles, no campaign tracking. Your notes, your audio and what you dictate are never collected.'));
+    panel.appendChild(el('p', {}, 'We count page views, in how many visits dictation was started, worked or failed, and in how many a feedback form was sent, as totals only: no cookies, no visitor profiles, no campaign tracking. Your notes, your audio, what you dictate and what you write in a form are never collected here.'));
     panel.appendChild(el('p', { class: 'vta-status', 'data-vta': 'status' }, statusText()));
     if (active && !dnt()) {
       const row = el('div', { class: 'vta-row' });

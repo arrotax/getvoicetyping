@@ -149,7 +149,9 @@ stored in your browser for it: no cookies, no local storage, no identifier.</p>
 came from (only if you came from another site), and your screen width. The Notepad also sends four
 kinds of counts without any content: that a link to the Chrome Web Store was clicked (top of the page
 or sidebar), that dictation started, that it produced its first piece of text, and that it stopped
-with an error (only the browser's error code, such as <code>not-allowed</code>). Campaign tags in the
+with an error (only the browser's error code, such as <code>not-allowed</code>). The two feedback
+pages described below send that a feedback form was submitted (not what was written in it), and the
+page shown after uninstalling sends that its link to reinstall was clicked. Campaign tags in the
 page address are not sent.</p>
 
 <p><strong>What GoatCounter processes and keeps.</strong> Like any web server, GoatCounter receives
@@ -159,9 +161,9 @@ to group page views into visits: for up to 8 hours it keeps in memory a link bet
 and user-agent and a random visit key, so that several pages viewed within that time count as one
 visit; after that the same person counts as a new visit. According to GoatCounter, the IP address
 and the user-agent string are not written to its database or to disk. What is stored are totals per
-hour or day — pages, sources, browsers, systems, screen sizes, languages, countries and the four
-Notepad counts (each is the number of visits in which that action happened, not the number of
-times it happened). There are no individual visitor histories, and nothing links visits more than
+hour or day — pages, sources, browsers, systems, screen sizes, languages, countries and the counts
+above (each is the number of visits in which that action happened, not the number of times it
+happened). There are no individual visitor histories, and nothing links visits more than
 8 hours apart.</p>
 
 <p><strong>Never sent:</strong> audio, recognized or typed text, the titles or contents of notes and
@@ -177,6 +179,20 @@ visits". Your choice is remembered in this browser's local storage on this site
 
 <p>Statistics are kept for at most 24 months and then deleted.</p>
 
+<h2 id="feedback">Feedback forms</h2>
+<p>Two pages on this site ask for feedback: <a href="/feedback/">getvoicetyping.com/feedback/</a>,
+which the extension opens if you give it three stars or fewer in its rating row, and
+<a href="/uninstalled/">getvoicetyping.com/uninstalled/</a>, which Chrome opens after you remove
+the extension. Opening either page sends nothing from the extension: no settings, no identifier, no
+information about your use of it. Both pages are covered by the visit statistics above.</p>
+<p>The questions on these pages are a Google Form, shown inside the page and run by Google. Answering
+is optional. What you choose and write in the form goes to Google Forms and reaches us as a form
+response; this page itself cannot see it. The forms do not ask for your name or email address, so
+please do not write personal details in them unless you want a reply, in which case email us
+instead. We use the answers only to improve Voice Typing and keep them for at most 24 months.
+Google processes them under <a href="https://policies.google.com/privacy" rel="noopener">Google's
+Privacy Policy</a>.</p>
+
 <h2 id="email">If you contact us</h2>
 <p>If you email us, we receive your email address and the contents of your message. We use them only
 to reply to you and keep the correspondence for as long as needed to handle your request. We do not
@@ -187,7 +203,7 @@ add you to any mailing list.</p>
   <li>No accounts, sign-ins or user profiles.</li>
   <li>No analytics, telemetry, crash reporting or usage statistics in the extension. (The website's visit statistics are described above; they do not cover the extension.)</li>
   <li>No cookies or tracking of any kind by the extension, and no cookies on the website.</li>
-  <li>No selling of user data, and no transfer of user data to third parties, except as described above (the browser's speech service, which we do not operate).</li>
+  <li>No selling of user data, and no transfer of user data to third parties, except as described above (the browser's speech service, which we do not operate, and the optional feedback forms, run by Google Forms).</li>
   <li>No use of user data for advertising, for determining creditworthiness or lending, or for any purpose unrelated to the extension's single purpose: converting your speech into text on the page you are using.</li>
 </ul>
 
