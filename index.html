@@ -3,11 +3,47 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Voice Typing Notepad</title>
-<meta name="description" content="Dictate notes in your browser. Speech becomes text as you talk, with spoken punctuation and 70 languages. Nothing is uploaded.">
+<title>Voice Typing Notepad — dictate notes in your browser</title>
+<meta name="description" content="A free notepad you can dictate into: speech becomes text as you talk, with spoken punctuation in 70 languages. Notes are saved in your browser. By the makers of the Voice Typing Chrome extension.">
+<link rel="canonical" href="https://getvoicetyping.com/">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/mic-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="icons/mic-16.png">
 <link rel="apple-touch-icon" sizes="128x128" href="icons/mic-128.png">
+
+<!-- Link previews (messengers, social). The image is made from the page's own colours and
+     icon by tools/make-og-image.ps1. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Voice Typing">
+<meta property="og:url" content="https://getvoicetyping.com/">
+<meta property="og:title" content="Voice Typing Notepad — dictate notes in your browser">
+<meta property="og:description" content="Speech becomes text as you talk, with spoken punctuation in 70 languages. For every other website, there is the Voice Typing Chrome extension.">
+<meta property="og:image" content="https://getvoicetyping.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Voice Typing Notepad: dictate notes in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Voice Typing Notepad — dictate notes in your browser">
+<meta name="twitter:description" content="Speech becomes text as you talk, with spoken punctuation in 70 languages.">
+<meta name="twitter:image" content="https://getvoicetyping.com/og-image.png">
+
+<!-- Only what the page really is. No rating, reviews or user counts. -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Voice Typing Notepad",
+  "url": "https://getvoicetyping.com/",
+  "description": "A notepad you can dictate into, with spoken punctuation in 70 languages. Notes are saved in the browser.",
+  "applicationCategory": "UtilitiesApplication",
+  "browserRequirements": "Requires a browser with the Web Speech API, such as Google Chrome.",
+  "isAccessibleForFree": true,
+  "inLanguage": "en"
+}
+</script>
+
+<!-- Site statistics (GoatCounter, aggregate counts, no cookies). Off until GC_CODE is set in
+     analytics.js; see that file for what is and is not sent. -->
+<script src="analytics.js" defer></script>
 
 <!--
   Voice Typing Notepad - a dictation notepad that runs entirely in the browser.
@@ -81,9 +117,10 @@
   .ext-text b { font-size: 15px; color: var(--ink); }
   .ext-text span { font-size: 12.5px; color: var(--ink2); margin-top: 2px; }
   .ext-callout .btn { flex: none; }
+  .btn.ext-link { min-height: 44px; } /* store buttons: a 44px touch target (beats .btn) */
   .brand { display: flex; align-items: center; gap: 12px; }
   .brand-text { display: flex; flex-direction: column; line-height: 1.2; }
-  .brand-name { font-weight: 800; font-size: 19px; letter-spacing: -.02em; color: var(--ink); }
+  .brand-name { margin: 0; line-height: inherit; font-weight: 800; font-size: 19px; letter-spacing: -.02em; color: var(--ink); }
   .brand-tag { font-size: 13px; color: var(--muted); margin-top: 2px; }
   .brand .tile {
     width: 38px; height: 38px; border-radius: 10px; background: var(--brand); color: #fff;
@@ -231,7 +268,7 @@
   .promo { margin: 4px 12px 6px; padding: 10px 12px; border-radius: 10px; background: var(--brand-soft); }
   .promo b { display: block; font-size: 13px; margin-bottom: 2px; }
   .promo p { margin: 0 0 8px; font-size: 12px; line-height: 1.4; color: var(--ink2); }
-  .promo .btn { width: 100%; justify-content: center; min-height: 36px; }
+  .promo .btn { width: 100%; justify-content: center; min-height: 44px; /* touch target */ }
 
   /* ---------- main ---------- */
   .main { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow-y: auto; }
@@ -400,6 +437,15 @@
     .cmd-row input { width: 100%; }
     .note-actions { display: flex; }
   }
+  /* The narrowest phones (320px): the header must fit without a sideways scroll. */
+  @media (max-width: 420px) {
+    .top { gap: 8px; padding: 8px; }
+    .brand .tile { display: none; }
+    .brand, .brand-text { min-width: 0; }
+    .brand-name { font-size: 15px; }
+    .ext-callout { padding: 0; }
+    .ext-top { padding: 8px 10px; }
+  }
 </style>
 </head>
 <body>
@@ -413,10 +459,10 @@
       <span class="tile" aria-hidden="true">
         <svg class="ico" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>
       </span>
-      <span class="brand-text">
-        <span class="brand-name">Voice Typing Notepad</span>
+      <div class="brand-text">
+        <h1 class="brand-name">Voice Typing Notepad</h1>
         <span class="brand-tag">Live speech to text in your browser</span>
-      </span>
+      </div>
     </div>
     <span class="grow"></span>
     <!-- The first thing a visitor should understand: the extension is the product, this page
@@ -425,9 +471,9 @@
     <div class="ext-callout">
       <span class="ext-text">
         <b>Chrome extension for typing with your voice</b>
-        <span>Dictate into Gmail, Google Docs, chats — any text field</span>
+        <span>Dictate into Gmail, Google Docs, chats and other text fields on websites</span>
       </span>
-      <a class="btn brand ext-top ext-link" href="#" target="_blank" rel="noopener">
+      <a class="btn brand ext-top ext-link" data-position="header" href="https://chromewebstore.google.com/detail/voice-typing/bmpkbmiompmjhgfbmnhdgbfgmjchijnk?utm_source=getvoicetyping.com&amp;utm_medium=website&amp;utm_campaign=notepad_header" target="_blank" rel="noopener">
         <svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
         Add to Chrome
       </a>
@@ -472,9 +518,9 @@
         </a>
       </nav>
       <div class="promo">
-        <b>Get the Chrome extension</b>
-        <p>Type with your voice in any text field — Gmail, Google Docs, chats, forms.</p>
-        <a class="btn brand ext-link" href="#" target="_blank" rel="noopener">Get the extension</a>
+        <b>Voice Typing for Chrome</b>
+        <p>Dictate on websites the way you do here: Gmail, Google Docs, chats, forms. The same spoken punctuation and 70 languages.</p>
+        <a class="btn brand ext-link" data-position="sidebar" href="https://chromewebstore.google.com/detail/voice-typing/bmpkbmiompmjhgfbmnhdgbfgmjchijnk?utm_source=getvoicetyping.com&amp;utm_medium=website&amp;utm_campaign=notepad_sidebar" target="_blank" rel="noopener">Add to Chrome</a>
       </div>
       <div class="copy">&copy; <span id="year">2026</span> New Horizon Studio</div>
     </aside>
@@ -592,9 +638,9 @@
       </p>
       <h3>Where the audio goes</h3>
       <p class="hint">
-        Recognition is done by Chrome, so the audio goes to Google's speech service the way it does
-        for any site that uses it. This page has no server of its own: notes stay in this browser and
-        nothing is uploaded.
+        Recognition is done by your browser's speech service. In Chrome that is Google's, and the
+        audio goes to it the way it does for any site that uses it. We never receive your audio,
+        your text or your notes: notes are saved in this browser.
       </p>
     </section>
     <section id="sheetWords">
@@ -674,10 +720,18 @@
     <section>
       <h3>Privacy</h3>
       <p class="hint">
-        Notes stay in this browser's storage and are never uploaded. Speech recognition is done
-        by Chrome, which sends the audio to Google's speech service — this page has no server of
-        its own and stores no audio.
+        Notes are saved in this browser's storage; we never receive them. Speech recognition is
+        done by your browser's speech service (in Chrome, Google's), which receives the audio —
+        we do not. Site statistics never include audio, text or notes. Details are in the
+        <a href="https://getvoicetyping.com/privacy/" target="_blank" rel="noopener">privacy policy</a>.
       </p>
+    </section>
+    <section>
+      <h3>Site statistics</h3>
+      <p class="hint">See what this site counts, or stop counting your visits in this browser.</p>
+      <div class="theme-row">
+        <button class="btn" type="button" data-analytics-settings>Site statistics</button>
+      </div>
     </section>
     </div>
   </div>

@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Privacy Policy for the Voice Typing Chrome extension." />
   <title>Privacy Policy — Voice Typing</title>
+  <link rel="canonical" href="https://getvoicetyping.com/privacy/" />
+  <!-- Site statistics (GoatCounter), shared with the other pages; off until GC_CODE is set in it. -->
+  <script src="/analytics.js" defer></script>
   <style>
     :root { color-scheme: light; }
     * { box-sizing: border-box; }
@@ -45,14 +48,16 @@
 </head>
 <body>
 <h1>Privacy Policy</h1>
-<p>Last updated: October 18, 2026</p>
+<p>Last updated: December 14, 2026</p>
 
 <div class="summary">
   <p><strong>In short.</strong> Voice Typing turns your speech into text — in the field you are using
-  on any page, or in the notepad on this site. There are no accounts and no server of ours, and
-  neither your voice, your text nor your settings are sent to us. Speech recognition is performed by
-  your browser's speech service, not by us. Everything kept is kept on your own device. The details
-  are below.</p>
+  on a web page, or in the notepad on this site. There are no accounts, and neither your voice, your
+  text, your notes nor your settings are sent to us. Speech recognition is performed by your
+  browser's speech service, not by us. What the products keep is kept on your own device.</p>
+  <p><strong>The extension has no analytics.</strong> <strong>This website counts visits with
+  GoatCounter</strong>, as totals only: no cookies, no visitor profiles, no campaign tracking, and
+  never audio, text or notes. You can stop your visits being counted at any time. The details are below.</p>
 </div>
 
 <p>This policy is provided by the developer of <strong>Voice Typing</strong> ("we", "us") and covers
@@ -113,13 +118,13 @@ and does not request persistent access to all websites.</p>
 
 <h2 id="notepad">The Voice Typing Notepad</h2>
 <p>The Notepad at <a href="https://getvoicetyping.com/">getvoicetyping.com</a> is a page that runs
-entirely in your browser, with no account and no server behind it. Speech recognition works exactly
+in your browser, with no account and no server of ours that stores anything. Speech recognition works exactly
 as in the extension: it is provided through Chrome's Web Speech API, audio may be transmitted to the
 browser provider's speech-recognition service, and we neither operate that service nor receive the
 audio.</p>
 <p>Your notes, folders, deleted notes and settings are stored in your browser's local storage, on
-your device. They are not uploaded to us â the page has no server to upload them to, and no copy of
-them reaches us in any form. If you turn on <em>Automatic backup</em>, the page writes a copy of your
+your device. They are not uploaded to us, and no copy of them reaches us in any form — including
+through the site's visit statistics described below. If you turn on <em>Automatic backup</em>, the page writes a copy of your
 notes to a folder <em>you</em> choose on your own computer, and nowhere else; "Download backup" saves
 a file to your device. Clearing your browser's site data deletes the notes, so keep a backup of
 anything you want to survive that.</p>
@@ -127,10 +132,50 @@ anything you want to survive that.</p>
 <h2 id="website">The website itself</h2>
 <p>When the extension is installed it opens a setup page of its own, inside the extension — nothing
 is loaded from this website and no request reaches us. The pages here, including the Notepad and
-this one, are static: they set no cookies and run no analytics. Like any website, they are
-delivered by a hosting provider whose servers may keep standard access logs (the requesting IP
-address, the page requested, the time) for security and operational purposes. We do not use such
-logs to identify or track anyone.</p>
+this one, are static and set no cookies. Like any website, they are delivered by a hosting
+provider (GitHub Pages) whose servers may keep standard access logs (the requesting IP address, the
+page requested, the time) for security and operational purposes. We do not use such logs to
+identify or track anyone.</p>
+
+<h3 id="analytics">Visit statistics (this website only)</h3>
+<p>The pages of getvoicetyping.com count visits with <a href="https://www.goatcounter.com/privacy" rel="noopener">GoatCounter</a>,
+a statistics service whose data is stored in the European Union (Finland and Germany). We use it for
+one purpose: to know how much the site and the Notepad are used, in totals. It is not used for
+advertising, it is not combined with any other data, and it does not cover the extension. Nothing is
+stored in your browser for it: no cookies, no local storage, no identifier.</p>
+
+<p><strong>What is sent.</strong> For each page view, the page's path (without anything after
+<code>?</code> or <code>#</code> in the address) and its fixed title, the domain of the website you
+came from (only if you came from another site), and your screen width. The Notepad also sends four
+kinds of counts without any content: that a link to the Chrome Web Store was clicked (top of the page
+or sidebar), that dictation started, that it produced its first piece of text, and that it stopped
+with an error (only the browser's error code, such as <code>not-allowed</code>). Campaign tags in the
+page address are not sent.</p>
+
+<p><strong>What GoatCounter processes and keeps.</strong> Like any web server, GoatCounter receives
+your IP address and your browser's user-agent string with each request. It uses them to work out the
+browser and operating system, the country, and the language your browser asks for. It also uses them
+to group page views into visits: for up to 8 hours it keeps in memory a link between the IP address
+and user-agent and a random visit key, so that several pages viewed within that time count as one
+visit; after that the same person counts as a new visit. According to GoatCounter, the IP address
+and the user-agent string are not written to its database or to disk. What is stored are totals per
+hour or day — pages, sources, browsers, systems, screen sizes, languages, countries and the four
+Notepad counts (each is the number of visits in which that action happened, not the number of
+times it happened). There are no individual visitor histories, and nothing links visits more than
+8 hours apart.</p>
+
+<p><strong>Never sent:</strong> audio, recognized or typed text, the titles or contents of notes and
+folders, what you search for in the Notepad, the contents of any field, your clipboard, or your
+backups. There is no session recording, no heatmaps, no advertising pixels and no campaign tracking.</p>
+
+<p><strong>Not counting your visits.</strong> You can object at any time: under <em>Site statistics</em>
+in the Notepad's settings, or here:
+<button type="button" data-analytics-settings>Site statistics</button>, choose "Don't count my
+visits". Your choice is remembered in this browser's local storage on this site
+(<code>vtStatsOff</code>) until you change it or clear the site's data. If your browser sends a
+"Do Not Track" signal, your visits are not counted either.</p>
+
+<p>Statistics are kept for at most 24 months and then deleted.</p>
 
 <h2 id="email">If you contact us</h2>
 <p>If you email us, we receive your email address and the contents of your message. We use them only
@@ -140,8 +185,8 @@ add you to any mailing list.</p>
 <h2 id="not">What we do not do</h2>
 <ul>
   <li>No accounts, sign-ins or user profiles.</li>
-  <li>No analytics, telemetry, crash reporting or usage statistics.</li>
-  <li>No cookies or tracking of any kind by the extension.</li>
+  <li>No analytics, telemetry, crash reporting or usage statistics in the extension. (The website's visit statistics are described above; they do not cover the extension.)</li>
+  <li>No cookies or tracking of any kind by the extension, and no cookies on the website.</li>
   <li>No selling of user data, and no transfer of user data to third parties, except as described above (the browser's speech service, which we do not operate).</li>
   <li>No use of user data for advertising, for determining creditworthiness or lending, or for any purpose unrelated to the extension's single purpose: converting your speech into text on the page you are using.</li>
 </ul>
@@ -159,7 +204,8 @@ information from children.</p>
 <p>Everything either product keeps is on your own device and under your control: you can change or
 clear the settings from the extension's settings page, revoke the microphone permission in Chrome,
 or uninstall the extension, which removes its storage; the Notepad's notes go when you clear this
-site's data in the browser. We do not hold personal data about you unless
+site's data in the browser. For the website's visit statistics you can stop your visits being counted
+under <em>Site statistics</em>, turn on "Do Not Track", or block requests to goatcounter.com. We do not hold personal data about you unless
 you have emailed us; in that case you can ask us to delete the correspondence. If you are in the
 European Economic Area or the United Kingdom, you also have the right to lodge a complaint with your
 data protection authority.</p>

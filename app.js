@@ -19,11 +19,18 @@
 
   const $ = (id) => document.getElementById(id);
 
-  // Where every "Get the extension" link points. One constant, read by all of them, and
-  // the store listing went live on 2026-09-28 - until then this pointed at this very site,
-  // which on a page served from that site meant the buttons led back to themselves.
-  const EXTENSION_URL = 'https://chromewebstore.google.com/detail/voice-typing/bmpkbmiompmjhgfbmnhdgbfgmjchijnk';
-  for (const a of document.querySelectorAll('.ext-link')) a.href = EXTENSION_URL;
+  // Store links are written into index.html itself (2026-12-14), so they work without
+  // JavaScript and crawlers see them. Each carries fixed UTM tags naming its spot on the page
+  // (utm_campaign=notepad_header / notepad_sidebar); the store forwards those to its own
+  // analytics. Here we only report the click - with the spot, never the element's text.
+  // A click is not an install: installs are counted by the Chrome Web Store.
+  const track = (name, data) => { if (typeof window.vtTrack === 'function') window.vtTrack(name, data); };
+  for (const a of document.querySelectorAll('.ext-link')) {
+    a.addEventListener('click', () => {
+      const position = a.dataset.position === 'header' ? 'header' : 'sidebar';
+      track('extension_store_click', { position });
+    });
+  }
 
   /* ---------- storage ----------
    *
@@ -1504,8 +1511,14 @@
     r.interimResults = true;
     r.maxAlternatives = 1;
 
+    // Analytics for this one attempt: at most one "started", one "success" and one report
+    // per error code, however often Chrome restarts the session after silence. Only these
+    // facts leave the page - never audio, text, language or note content.
+    const attempt = { started: false, success: false, errors: new Set() };
+
     r.onstart = () => {
       if (!cued) { cued = true; cue('start'); }
+      if (!attempt.started) { attempt.started = true; track('dictation_started'); }
     };
 
     r.onresult = (event) => {
@@ -1514,8 +1527,10 @@
       for (let i = event.resultIndex; i < event.results.length; i += 1) {
         const res = event.results[i];
         const text = res[0].transcript;
-        if (res.isFinal) handleFinal(text);
-        else interim += text;
+        if (res.isFinal) {
+          if (!attempt.success && text.trim()) { attempt.success = true; track('dictation_success'); }
+          handleFinal(text);
+        } else interim += text;
       }
       if (interim.trim()) {
         setLive(Commands.applyCommands(interim, {
@@ -1525,6 +1540,12 @@
     };
 
     r.onerror = (event) => {
+      // 'aborted' is our own stop, not a failure. Everything else is the API's own code,
+      // reported once per attempt; analytics.js drops any code it does not know.
+      if (event.error !== 'aborted' && !attempt.errors.has(event.error)) {
+        attempt.errors.add(event.error);
+        track('dictation_error', { code: String(event.error) });
+      }
       if (event.error === 'no-speech' || event.error === 'aborted') return;
       const known = {
         'not-allowed': 'Microphone access is blocked for this site',

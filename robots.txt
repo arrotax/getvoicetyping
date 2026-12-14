@@ -1,0 +1,10 @@
+# getvoicetyping.com
+User-agent: *
+Allow: /
+
+# Superseded copies kept on the host; not meant to be found.
+Disallow: /privacy/index-old.html
+Disallow: /privacy/index-old2.html
+Disallow: /welcome/old_welcome/
+
+Sitemap: https://getvoicetyping.com/sitemap.xml
