@@ -1371,7 +1371,7 @@
     for (const slot of Commands.SLOTS) {
       const row = document.createElement('div');
       row.className = 'cmd-row';
-      const mark = document.createElement('span'); mark.className = 'cmd-mark'; mark.textContent = slot.shows;
+      const mark = document.createElement('span'); mark.className = 'cmd-mark'; mark.textContent = Commands.shownMark(slot, code);
       const name = document.createElement('span'); name.className = 'cmd-name'; name.textContent = slot.label;
       const input = document.createElement('input');
       input.type = 'text'; input.value = words[slot.id] || ''; input.placeholder = 'not set';
