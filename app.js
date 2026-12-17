@@ -1081,7 +1081,8 @@
         if (state.words[lang] || !table || typeof table !== 'object' || Array.isArray(table)) continue;
         const clean = {};
         for (const [slot, word] of Object.entries(table)) {
-          if (typeof word === 'string' && word.trim()) clean[slot] = word.trim();
+          // '' kept: a cleared row must stay cleared, not turn back into a built-in word.
+          if (typeof word === 'string') clean[slot] = word.trim();
         }
         state.words[lang] = clean;
         words += 1;
@@ -1355,14 +1356,16 @@
   /** The words in force for a language: the user's, or the built-in table, or nothing. */
   function wordsFor(code) {
     const mine = state.words[prefixOf(code)];
-    return mine && Object.keys(mine).length ? mine : undefined;
+    // A table of blanks is kept: every row cleared switches punctuation off (1.2.6).
+    return mine && typeof mine === 'object' ? mine : undefined;
   }
 
   /* ---------- spoken punctuation settings ---------- */
 
   function renderCommandRows() {
     const code = cmdLangSelect.value;
-    const words = wordsFor(code) || Commands.defaultWords(code);
+    const mine = wordsFor(code);
+    const words = mine ? Commands.withNewSlots(mine, code) : Commands.defaultWords(code);
     const rows = $('cmdRows');
     rows.textContent = '';
     for (const slot of Commands.SLOTS) {
@@ -1382,8 +1385,8 @@
   function saveWords() {
     const words = {};
     for (const input of $('cmdRows').querySelectorAll('input')) {
-      const v = input.value.trim();
-      if (v) words[input.dataset.slot] = v;
+      // '' for a cleared row, not absent: absent means "newer slot", see Commands.withNewSlots.
+      words[input.dataset.slot] = input.value.trim();
     }
     state.words[prefixOf(cmdLangSelect.value)] = words;
     save(true);
@@ -1639,6 +1642,7 @@
       const outcome = target.deleteLast();
       flash(outcome === 'ok' ? 'Removed the last phrase'
         : outcome === 'nothing' ? 'Nothing dictated yet to remove'
+        : outcome === 'failed' ? 'Couldn’t remove it here — press Ctrl+Z to undo'
         : 'That text has changed since — nothing removed');
       return;
     }
