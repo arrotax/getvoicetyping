@@ -67,6 +67,7 @@
   :root {
     --bg: #F3F5F8; --panel: #FFFFFF; --ink: #101620; --ink2: #3D4657; --muted: #6B7688;
     --line: #D9DEE6; --line-strong: #B9C2CF; --accent: #0B6E77; --accent-soft: #E3F2F3; --accent-ink: #FFFFFF;
+    --side: #F7F8FA; --hover: rgba(16,22,32,.05);
     --rec: #D93025; --brand: #096AD9; --brand-soft: #E7F0FC;
     --warn: #8A5A00; --warnbg: #FFF3D6; --bad: #9E2B22; --badbg: #F8E5E3;
     --radius: 12px; --shadow: 0 1px 2px rgba(16,22,32,.05), 0 6px 20px rgba(16,22,32,.05);
@@ -75,6 +76,7 @@
     :root:not([data-theme="light"]) {
       --bg: #0B0F15; --panel: #141A22; --ink: #E7EBF1; --ink2: #B6BECB; --muted: #8792A2;
       --line: #263040; --line-strong: #3A4658; --accent: #4FC9D2; --accent-soft: #123338; --accent-ink: #0B0F15;
+      --side: #10151C; --hover: rgba(255,255,255,.06);
       --rec: #F26B5E; --brand: #4C8FE6; --brand-soft: #14243A;
       --warn: #F0C36B; --warnbg: #3A2E10; --bad: #F09083; --badbg: #3A1B18;
       --shadow: 0 1px 2px rgba(0,0,0,.4), 0 6px 20px rgba(0,0,0,.35);
@@ -83,6 +85,7 @@
   :root[data-theme="dark"] {
     --bg: #0B0F15; --panel: #141A22; --ink: #E7EBF1; --ink2: #B6BECB; --muted: #8792A2;
     --line: #263040; --line-strong: #3A4658; --accent: #4FC9D2; --accent-soft: #123338; --accent-ink: #0B0F15;
+    --side: #10151C; --hover: rgba(255,255,255,.06);
     --rec: #F26B5E; --brand: #4C8FE6; --brand-soft: #14243A;
     --warn: #F0C36B; --warnbg: #3A2E10; --bad: #F09083; --badbg: #3A1B18;
     --shadow: 0 1px 2px rgba(0,0,0,.4), 0 6px 20px rgba(0,0,0,.35);
@@ -91,7 +94,7 @@
   * { box-sizing: border-box; }
   html, body { height: 100%; }
   body {
-    margin: 0; background: var(--bg); color: var(--ink);
+    margin: 0; background: var(--panel); color: var(--ink);
     font: 15px/1.55 ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
     -webkit-font-smoothing: antialiased;
   }
@@ -103,32 +106,27 @@
   a { color: var(--accent); }
   svg.ico { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
+  /* ---------- 2026-12-17 redesign (owner's brief) ----------
+     The note is the page. A white working area, a lightly tinted sidebar, thin dividers
+     instead of boxes and shadows; teal only for the main button and active states. One
+     store button in the header, no promo block; secondary note actions behind a ⋯ menu;
+     Help collects How it works, Spoken punctuation, Privacy and Contact. */
+
   /* ---------- frame: header on top, sidebar + main below ---------- */
   .frame { display: flex; flex-direction: column; height: 100%; }
   .top {
-    display: flex; align-items: center; gap: 12px; padding: 10px 20px;
+    display: flex; align-items: center; gap: 12px; padding: 8px 20px; min-height: 60px;
     background: var(--panel); border-bottom: 1px solid var(--line);
   }
-  .ext-callout {
-    display: flex; align-items: center; gap: 14px; padding: 6px 8px 6px 16px; border-radius: 12px;
-    background: var(--brand-soft); border: 1px solid transparent;
-  }
-  .ext-text { display: flex; flex-direction: column; line-height: 1.25; }
-  .ext-text b { font-size: 15px; color: var(--ink); }
-  .ext-text span { font-size: 12.5px; color: var(--ink2); margin-top: 2px; }
-  .ext-callout .btn { flex: none; }
-  .btn.ext-link { min-height: 44px; } /* store buttons: a 44px touch target (beats .btn) */
-  .brand { display: flex; align-items: center; gap: 12px; }
-  .brand-text { display: flex; flex-direction: column; line-height: 1.2; }
-  .brand-name { margin: 0; line-height: inherit; font-weight: 800; font-size: 19px; letter-spacing: -.02em; color: var(--ink); }
-  .brand-tag { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .brand-name { margin: 0; font-weight: 700; font-size: 17px; letter-spacing: -.015em; line-height: 1.2; color: var(--ink); }
   .brand .tile {
-    width: 38px; height: 38px; border-radius: 10px; background: var(--brand); color: #fff;
+    width: 30px; height: 30px; border-radius: 8px; background: var(--accent); color: var(--accent-ink);
     display: grid; place-items: center; flex: none;
   }
-  .brand .tile svg { width: 21px; height: 21px; }
+  .brand .tile svg { width: 17px; height: 17px; }
   .top .grow { flex: 1; }
-  .body { display: grid; grid-template-columns: 320px 1fr; flex: 1; min-height: 0; }
+  .body { display: grid; grid-template-columns: 280px 1fr; flex: 1; min-height: 0; }
 
   /* ---------- buttons ---------- */
   .btn {
@@ -136,33 +134,54 @@
     border: 1px solid var(--line-strong); border-radius: 9px; background: var(--panel); color: var(--ink);
     font-weight: 600; font-size: 14px; white-space: nowrap;
   }
-  .btn:hover { background: var(--bg); }
+  .btn:hover { background: var(--hover); }
   a.btn { text-decoration: none; }
   .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
   .btn.primary:hover { filter: brightness(1.08); }
-  .btn.brand { background: var(--brand); color: #fff; border-color: var(--brand); }
-  .btn.brand:hover { filter: brightness(1.08); }
+  /* The store button: outlined in the accent, compact, still a 44px touch target. */
+  .btn.outline { background: transparent; color: var(--accent); border-color: var(--accent); min-height: 44px; padding: 6px 14px; }
+  .btn.outline:hover { background: var(--accent-soft); }
+  .ext-cta { display: flex; justify-content: flex-start; margin: 10px 8px 2px; background: var(--accent-soft); color: var(--accent); border-color: var(--accent); min-height: 56px; padding: 8px 12px; gap: 12px; text-align: left; box-shadow: 0 1px 2px rgba(16,22,32,.06); }
+  .ext-cta:hover { background: var(--accent); color: var(--accent-ink); }
+  .ext-cta .chrome-mark { width: 30px; height: 30px; flex: none; }
+  .ext-text { display: flex; flex-direction: column; line-height: 1.2; }
+  .ext-text b { font-size: 14.5px; font-weight: 650; }
+  .ext-text small { font-size: 12px; font-weight: 500; color: var(--ink2); }
+  .ext-cta:hover small { color: inherit; }
+  .btn.soft { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+  .btn.soft:hover { filter: brightness(.97); }
+  .btn.sm { min-height: 34px; padding: 5px 11px; font-size: 13.5px; gap: 6px; }
+  .btn.sm .ico { width: 16px; height: 16px; }
   .btn.icon { padding: 8px; width: 40px; justify-content: center; }
-  .btn.ghost { border-color: transparent; background: transparent; }
-  .btn.ghost:hover { background: var(--bg); border-color: var(--line); }
+  .btn.ghost { border-color: transparent; background: transparent; color: var(--ink2); }
+  .btn.ghost:hover { background: var(--hover); color: var(--ink); }
   .btn:disabled { opacity: .45; cursor: default; }
   .btn[hidden] { display: none; }
 
   /* ---------- sidebar ---------- */
   .side {
-    background: var(--panel); border-right: 1px solid var(--line);
+    background: var(--side); border-right: 1px solid var(--line);
     display: flex; flex-direction: column; min-height: 0;
   }
-  .side-tools { display: flex; gap: 8px; padding: 14px 12px 8px; }
+  .side-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 12px 10px 16px; }
+  .side-head h2 { margin: 0; font-size: 15px; font-weight: 700; color: var(--ink); }
+  .side-tools { display: flex; gap: 8px; padding: 0 12px 8px; }
   .side-tools input {
-    flex: 1; min-width: 0; padding: 9px 11px; border: 1px solid var(--line-strong); border-radius: 9px;
+    flex: 1; min-width: 0; padding: 8px 11px; min-height: 38px; border: 1px solid var(--line); border-radius: 8px;
     background: var(--panel);
   }
   .side-tools input::placeholder { color: var(--muted); }
-  .notes { overflow-y: auto; flex: 1; padding: 4px 8px 12px; }
+  /* All notes / Favourites: one segmented control, not two bordered buttons. */
+  .side-filter { display: flex; gap: 2px; margin: 0 12px 6px; padding: 2px; border-radius: 9px; background: var(--hover); }
+  .side-filter .btn {
+    flex: 1; justify-content: center; min-height: 30px; padding: 3px 8px; font-size: 13px;
+    border-color: transparent; background: transparent; color: var(--ink2); border-radius: 7px;
+  }
+  .side-filter .btn.primary { background: var(--panel); color: var(--accent); box-shadow: 0 1px 2px rgba(16,22,32,.08); }
+  .notes { overflow-y: auto; flex: 1; padding: 4px 8px 8px; }
   .note {
-    display: flex; align-items: center; gap: 6px; width: 100%; text-align: left; padding: 8px 6px 8px 11px; border-radius: 9px;
-    border: 1px solid transparent; background: transparent; margin-bottom: 3px; cursor: pointer;
+    display: flex; align-items: center; gap: 6px; width: 100%; text-align: left; padding: 7px 6px 7px 10px; border-radius: 8px;
+    border: 1px solid transparent; background: transparent; margin-bottom: 2px; cursor: pointer;
   }
   .note:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
   .note-body { flex: 1; min-width: 0; }
@@ -178,21 +197,17 @@
   .row-btn .ico { width: 15px; height: 15px; }
   .row-btn.on { color: var(--warn); }
   .row-btn.on .ico { fill: currentColor; }
-  .note:hover { background: var(--bg); }
+  .note:hover { background: var(--hover); }
   .note.current { background: var(--accent-soft); border-color: transparent; }
   .note .t { font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .note .m { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .note .m { font-size: 12px; color: var(--muted); margin-top: 1px; }
   .note .t .star { display: inline-block; width: 12px; height: 12px; margin-right: 5px; vertical-align: -1px; fill: var(--warn); stroke: var(--warn); }
-  .side-filter { display: flex; gap: 6px; padding: 0 12px 8px; }
-  .side-filter .btn { flex: 1; justify-content: center; min-height: 32px; padding: 4px 8px; font-size: 13px; }
-  .side-filter .btn.primary { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
   #star.on { color: var(--warn); }
   #star.on svg { fill: currentColor; }
   .cmd-head { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
   .cmd-head select { flex: 1; min-width: 180px; max-width: none; }
   .empty { color: var(--muted); font-size: 14px; padding: 18px 12px; }
-  .editor.locked { background: var(--bg); color: var(--ink2); }
-  .new-note { flex: none; padding: 8px 16px; font-size: 15px; }
+  .editor.locked { color: var(--ink2); }
 
   /* ---------- folders: a tree in the list ----------
      Folders sit at the top of the note list and open in place, showing their notes indented
@@ -200,7 +215,7 @@
      nothing disappears when a folder opens - the first version filtered the whole list to
      the folder, and a freshly made folder showed an empty page. */
   .list-head {
-    display: flex; align-items: center; justify-content: space-between; padding: 8px 4px 4px 11px;
+    display: flex; align-items: center; justify-content: space-between; padding: 8px 4px 4px 10px;
     font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted);
   }
   .list-head button { font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--accent); background: none; border: 0; padding: 2px 6px; border-radius: 6px; cursor: pointer; }
@@ -208,10 +223,10 @@
   .list-head button.danger { color: var(--bad); }
   .list-head button.danger:hover { background: var(--badbg); }
   .folder {
-    display: flex; align-items: center; gap: 6px; padding: 5px 4px 5px 6px; border-radius: 9px; cursor: pointer;
+    display: flex; align-items: center; gap: 6px; padding: 5px 4px 5px 6px; border-radius: 8px; cursor: pointer;
     border: 1px solid transparent; font-size: 14px; color: var(--ink); margin-bottom: 1px;
   }
-  .folder:hover { background: var(--bg); }
+  .folder:hover { background: var(--hover); }
   .folder:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
   .folder .chev { width: 16px; height: 16px; flex: none; color: var(--muted); transition: transform .15s; }
   .folder.open .chev { transform: rotate(90deg); }
@@ -225,59 +240,69 @@
   .note.menu-open .note-actions { display: flex; }
   .folder-empty { margin: 0 0 4px 34px; padding: 6px 8px; font-size: 12px; color: var(--muted); }
 
-  /* ---------- the row menu ---------- */
-  .pop {
+  /* ---------- menus: the row menu (#pop) and the two static dropdowns ---------- */
+  .pop, .dropdown {
     position: fixed; z-index: 30; min-width: 200px; padding: 6px; border-radius: 10px;
     background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow);
   }
-  .pop[hidden] { display: none; }
+  .pop[hidden], .dropdown[hidden] { display: none; }
   .pop .pop-title { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: 6px 10px 4px; }
-  .pop button {
-    display: flex; align-items: center; gap: 9px; width: 100%; text-align: left; padding: 8px 10px;
-    border: 0; border-radius: 7px; background: transparent; color: var(--ink); font-size: 14px;
+  .pop button, .dropdown .menu-item {
+    display: flex; align-items: center; gap: 9px; width: 100%; text-align: left; padding: 8px 10px; min-height: 36px;
+    border: 0; border-radius: 7px; background: transparent; color: var(--ink); font-size: 14px; font-weight: 500; text-decoration: none;
   }
-  .pop button:hover, .pop button:focus-visible { background: var(--bg); outline: none; }
-  .pop button.danger { color: var(--bad); }
-  .pop button.danger:hover { background: var(--badbg); }
-  .pop button .ico { width: 16px; height: 16px; color: var(--muted); }
-  .pop button.danger .ico { color: var(--bad); }
+  .pop button:hover, .pop button:focus-visible, .dropdown .menu-item:hover, .dropdown .menu-item:focus-visible { background: var(--hover); outline: none; }
+  .pop button.danger, .dropdown .menu-item.danger { color: var(--bad); }
+  .pop button.danger:hover, .dropdown .menu-item.danger:hover { background: var(--badbg); }
+  .pop button .ico, .dropdown .menu-item .ico { width: 16px; height: 16px; color: var(--muted); }
+  .pop button.danger .ico, .dropdown .menu-item.danger .ico { color: var(--bad); }
+  .dropdown .menu-item:disabled { opacity: .45; cursor: default; background: transparent; }
   .pop button.checked .ico { color: var(--accent); }
   .pop .pop-sep { height: 1px; background: var(--line); margin: 5px 4px; }
+  /* The static dropdowns hang off their button, so they are positioned in its wrapper. */
+  .drop-wrap { position: relative; }
+  .dropdown { position: absolute; }
+  .dropdown.down { top: calc(100% + 4px); right: 0; }
+  .dropdown.up { bottom: calc(100% + 4px); left: 0; }
 
   /* ---------- hotkey ---------- */
   .hotkey { padding: 4px 8px; min-height: 30px; }
   .hotkey kbd { font: inherit; font-size: 13px; font-weight: 600; }
   .hotkey.recording { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
   .btn.small { min-height: 28px; padding: 3px 10px; font-size: 12px; margin-top: 6px; }
+  .back-btn { margin: 0 0 12px; gap: 4px; padding-left: 6px; }
+  .back-btn .ico { width: 15px; height: 15px; }
 
-  /* Compact on purpose: every pixel here is a pixel the note list does not get. */
-  .side-menu { display: flex; flex-direction: column; gap: 0; padding: 4px 12px 2px; border-top: 1px solid var(--line); }
-  .menu-item {
-    display: flex; align-items: center; gap: 9px; padding: 5px 8px; border-radius: 7px;
-    border: 0; background: transparent; color: var(--ink2); text-decoration: none; font-size: 13px; font-weight: 600;
+  /* Recently deleted sits right under the list; Settings and Help at the very bottom. */
+  .side .menu-item {
+    display: flex; align-items: center; gap: 9px; padding: 7px 8px; min-height: 36px; border-radius: 7px;
+    border: 0; background: transparent; color: var(--ink2); text-decoration: none; font-size: 13.5px; font-weight: 600;
     text-align: left; width: 100%;
   }
-  .menu-item:hover { background: var(--bg); color: var(--ink); }
-  .menu-item.on { background: var(--accent-soft); color: var(--accent); }
-  .menu-item.on .ico { color: var(--accent); }
-  .menu-item .ico { width: 15px; height: 15px; color: var(--muted); }
-  .copy { padding: 0 14px 8px; font-size: 11px; color: var(--muted); }
+  .side .menu-item:hover { background: var(--hover); color: var(--ink); }
+  .side .menu-item.on { background: var(--accent-soft); color: var(--accent); }
+  .side .menu-item.on .ico { color: var(--accent); }
+  .side .menu-item .ico { width: 16px; height: 16px; color: var(--muted); }
+  .side-trash { padding: 2px 8px 6px; }
+  .side-foot { display: flex; gap: 4px; padding: 6px 8px 2px; border-top: 1px solid var(--line); }
+  .side-foot > * { flex: 1; min-width: 0; }
+  .side-foot .dropdown.up { left: 0; right: auto; min-width: 220px; }
+  .copy { padding: 2px 16px 10px; font-size: 11px; color: var(--muted); }
 
-  /* The one thing the sidebar sells: the extension. Kept at the bottom where the eye
-     rests after the list, in the brand blue so it reads as a different product. */
-  .promo { margin: 4px 12px 6px; padding: 10px 12px; border-radius: 10px; background: var(--brand-soft); }
-  .promo b { display: block; font-size: 13px; margin-bottom: 2px; }
-  .promo p { margin: 0 0 8px; font-size: 12px; line-height: 1.4; color: var(--ink2); }
-  .promo .btn { width: 100%; justify-content: center; min-height: 44px; /* touch target */ }
+  /* ---------- main: one column, everything on the same left edge ---------- */
+  .main { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow-y: auto; background: var(--panel); }
+  .work { max-width: 900px; width: 100%; margin: 0 auto; padding: 18px clamp(16px, 4vw, 40px) 48px; display: flex; flex-direction: column; gap: 14px; }
 
-  /* ---------- main ---------- */
-  .main { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow-y: auto; }
-  .work { max-width: 1040px; width: 100%; margin: 0 auto; padding: 22px clamp(14px, 3vw, 28px) 60px; display: flex; flex-direction: column; gap: 16px; }
-
-  .bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  /* Dictation row: the main action of the page. */
+  .bar {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    padding-bottom: 14px; border-bottom: 1px solid var(--line);
+  }
   .bar .grow { flex: 1; }
+  /* While recording, the divider under the row turns red: visible from anywhere on the page. */
+  .bar:has(.rec-btn.on) { border-bottom-color: var(--rec); box-shadow: 0 1px 0 var(--rec); }
   .rec-btn {
-    display: inline-flex; align-items: center; gap: 10px; padding: 11px 16px 11px 12px; min-height: 44px;
+    display: inline-flex; align-items: center; gap: 10px; padding: 10px 20px 10px 16px; min-height: 44px;
     border-radius: 999px; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink);
     font-weight: 700; font-size: 15px;
   }
@@ -287,38 +312,78 @@
   .rec-btn.on .dot { opacity: 1; animation: pulse 1.4s ease-in-out infinite; }
   @keyframes pulse { 0%,100% { opacity: 1 } 50% { opacity: .3 } }
   @media (prefers-reduced-motion: reduce) { .rec-btn.on .dot { animation: none } }
+  .rec-key {
+    display: inline-flex; align-items: center; min-height: 32px; padding: 2px 4px; margin-left: -2px;
+    border: 0; border-radius: 6px; background: transparent; color: var(--muted);
+  }
+  .rec-key:hover .kbd { border-color: var(--line-strong); color: var(--ink); }
   .kbd {
-    font-size: 11px; font-weight: 600; color: var(--accent-ink); opacity: .85; border: 1px solid currentColor;
-    border-radius: 4px; padding: 1px 5px; letter-spacing: .03em;
+    font-size: 11.5px; font-weight: 600; color: var(--ink2); background: var(--side);
+    border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; letter-spacing: .02em;
   }
   select.lang {
-    padding: 9px 34px 9px 11px; min-height: 40px; border: 1px solid var(--line-strong); border-radius: 9px; background: var(--panel);
-    max-width: 240px; appearance: none;
+    padding: 8px 32px 8px 11px; min-height: 40px; border: 1px solid var(--line); border-radius: 9px; background-color: var(--panel);
+    max-width: 240px; appearance: none; text-overflow: ellipsis;
     background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236B7688' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9l6 6 6-6'/></svg>");
     background-repeat: no-repeat; background-position: right 10px center;
   }
+  select.lang:hover { border-color: var(--line-strong); }
+  /* Language picker (app.js makeLangPicker): a button over the hidden <select>, and a list
+     with a search line, the recent languages on top. */
+  .lang-pick { position: relative; display: inline-block; max-width: 100%; }
+  .rec-key + select.lang + .lang-pick { margin-left: 6px; }
+  .lang-btn {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%;
+    padding: 8px 10px 8px 11px; min-height: 40px; border: 1px solid var(--line); border-radius: 9px;
+    background: var(--panel); color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; text-align: left;
+  }
+  .lang-btn:hover { border-color: var(--line-strong); }
+  .lang-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .lang-btn .lang-cur { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lang-btn .ico { width: 16px; height: 16px; color: var(--muted); flex: none; }
+  .lang-pop {
+    position: absolute; z-index: 40; top: calc(100% + 6px); left: 0; width: max(100%, 290px); max-width: calc(100vw - 16px);
+    background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); overflow: hidden;
+  }
+  .lang-pop[hidden] { display: none; }
+  .lang-find { display: flex; align-items: center; gap: 8px; padding: 0 10px; border-bottom: 1px solid var(--line); }
+  .lang-find .ico { width: 16px; height: 16px; color: var(--muted); flex: none; }
+  .lang-find input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--ink); font: inherit; font-size: 14px; padding: 11px 0; }
+  .lang-list { max-height: min(340px, 50vh); overflow-y: auto; padding: 4px; }
+  .lang-opt { display: flex; align-items: center; gap: 8px; padding: 8px 8px; border-radius: 7px; cursor: pointer; font-size: 14px; }
+  .lang-opt.active { background: var(--hover); }
+  .lang-opt.current { color: var(--accent); font-weight: 600; }
+  .lang-opt .tick { width: 16px; flex: none; display: flex; }
+  .lang-opt .tick .ico { width: 15px; height: 15px; visibility: hidden; }
+  .lang-opt.current .tick .ico { visibility: visible; }
+  .lang-opt .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lang-opt .code { font-size: 12px; color: var(--muted); font-weight: 500; }
+  .lang-rule { height: 1px; background: var(--line); margin: 4px 6px; }
+  .lang-none { padding: 12px 10px; font-size: 13.5px; color: var(--muted); }
+  /* Wide enough for "Spanish (Latin America)", the longest name; no wider. */
+  .bar .lang-pick { width: 220px; }
 
-  /* ---------- the note card: the part that was missing its edges ---------- */
-  .card {
-    background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
-    box-shadow: var(--shadow);
-  }
+  /* ---------- the note: title row, one formatting row, the text, counts ---------- */
   .note-card { display: flex; flex-direction: column; }
-  .title-row { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--line); padding-right: 12px; }
-  .folder-sel { max-width: 170px; min-height: 36px; padding: 5px 30px 5px 10px; font-size: 13px; flex: none; }
+  .note-head { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
   .title {
-    flex: 1; min-width: 0; border: 0; background: transparent;
-    font-size: 22px; font-weight: 700; letter-spacing: -.015em; padding: 16px 20px; color: var(--ink);
-    border-radius: var(--radius) var(--radius) 0 0;
+    flex: 1 1 240px; min-width: 0; border: 0; background: transparent; border-radius: 8px;
+    font-size: 24px; font-weight: 700; letter-spacing: -.015em; padding: 4px 8px; margin-left: -8px; color: var(--ink);
   }
-  .title:focus { outline: none; background: var(--accent-soft); }
+  .title:hover { background: var(--hover); }
+  .title:focus { outline: none; background: var(--hover); box-shadow: inset 0 -2px 0 var(--accent); }
   .title::placeholder { color: var(--muted); font-weight: 600; }
+  .note-tools { display: flex; align-items: center; gap: 2px; margin-left: auto; }
+  .note-tools .btn.icon { width: 36px; min-height: 36px; padding: 6px; }
+  #noteMore svg { stroke-width: 3.2; }
+  .folder-sel { width: auto; max-width: 170px; min-height: 36px; padding: 5px 30px 5px 10px; font-size: 13px; flex: none; margin-right: 4px; }
   .editor {
-    min-height: 46vh; padding: 18px 20px 24px; font-size: 17px; line-height: 1.7; color: var(--ink);
+    min-height: 50vh; padding: 14px 0 24px 14px; margin-left: -16px; border-left: 2px solid transparent;
+    font-size: 17px; line-height: 1.7; color: var(--ink);
     white-space: pre-wrap; word-break: break-word; outline: none;
-    border-radius: 0 0 var(--radius) var(--radius);
   }
-  .editor:focus { box-shadow: inset 0 0 0 2px var(--accent); }
+  /* A quiet focus mark: a thin accent line along the text, not a box round it. */
+  .editor:focus { border-left-color: var(--accent); }
   .editor:empty::before { content: attr(data-placeholder); color: var(--muted); pointer-events: none; }
   .editor h2 { font-size: 1.45em; line-height: 1.3; margin: .6em 0 .3em; letter-spacing: -.015em; }
   .editor h3 { font-size: 1.18em; line-height: 1.35; margin: .6em 0 .25em; }
@@ -327,31 +392,31 @@
   .editor blockquote { margin: .4em 0; padding: .1em 0 .1em 1em; border-left: 3px solid var(--line); color: var(--ink2); }
 
   .toolbar {
-    display: flex; align-items: center; gap: 2px; padding: 6px 12px; flex-wrap: wrap;
+    display: flex; align-items: center; gap: 2px; padding: 6px 0; margin: 8px 0 0 -8px; flex-wrap: wrap;
     border-bottom: 1px solid var(--line);
   }
   .tb {
     display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px;
-    border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--ink2); cursor: pointer;
+    border: 0; border-radius: 7px; background: transparent; color: var(--ink2); cursor: pointer;
   }
-  .tb:hover { background: var(--bg); border-color: var(--line); }
+  .tb:hover { background: var(--hover); color: var(--ink); }
   .tb.on { background: var(--accent-soft); color: var(--accent); }
   .tb:disabled { opacity: .4; cursor: default; }
   .tb .ico { width: 17px; height: 17px; }
-  .tb-sep { width: 1px; height: 20px; background: var(--line); margin: 0 6px; }
+  .tb-sep { width: 1px; height: 18px; background: var(--line); margin: 0 6px; }
 
   .strip {
-    display: flex; align-items: center; gap: 12px; padding: 9px 20px;
+    display: flex; align-items: center; gap: 12px; padding: 9px 0;
     border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); flex-wrap: wrap;
     min-height: 40px;
   }
   .strip .live { flex: 1; min-width: 0; color: var(--ink2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .strip .live.hint { color: var(--warn); }
   .strip .live.err { color: var(--bad); }
-  .strip .counts { white-space: nowrap; }
+  .strip .counts { white-space: nowrap; margin-left: auto; }
 
   /* ---------- notices ---------- */
-  .notice { padding: 12px 14px; border-radius: var(--radius); font-size: 14px; }
+  .notice { padding: 12px 14px; border-radius: 10px; font-size: 14px; }
   .notice.bad { background: var(--badbg); color: var(--bad); }
   .notice.warn { background: var(--warnbg); color: var(--warn); }
   .notice[hidden] { display: none; }
@@ -365,15 +430,6 @@
     display: grid; place-items: center; font-weight: 700; font-size: 12px;
   }
   .steps b { color: var(--ink); }
-
-  /* ---------- footer ---------- */
-  .foot {
-    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-    padding: 18px 4px 0; font-size: 13px; color: var(--muted);
-  }
-  .foot a { color: var(--muted); text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
-  .foot a:hover { color: var(--accent); }
-  .foot .ico { width: 15px; height: 15px; }
 
   /* ---------- settings sheet ---------- */
   .sheet-back { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: none; z-index: 20; }
@@ -389,6 +445,75 @@
   .sheet header { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
   .sheet header h2 { margin: 0; font-size: 16px; flex: 1; }
   .sheet .sbody { overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 22px; }
+  /* ---------- settings: four blocks that open on a click (2026-12-17) ---------- */
+  #sheetSettings { display: flex; flex-direction: column; gap: 0; }
+  #sheetSettings[hidden] { display: none; }
+  .set { border-bottom: 1px solid var(--line); }
+  .set:first-child { border-top: 1px solid var(--line); }
+  /* Rows that need no opening: the sound switch, and Spoken punctuation, which goes straight
+     to its words. Same height and divider as the blocks. */
+  .set-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 60px; padding: 8px 6px; cursor: pointer; }
+  .set-link {
+    display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 6px;
+    border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; color: inherit; text-align: left; cursor: pointer;
+  }
+  .set-row:hover, .set-link:hover { background: var(--hover); }
+  .set-link:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .btn-row:not(:has(> :not([hidden]))) { display: none; }
+  .set > summary {
+    list-style: none; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 6px;
+    cursor: pointer; border-radius: 8px;
+  }
+  .set > summary::-webkit-details-marker { display: none; }
+  .set > summary:hover { background: var(--hover); }
+  .set > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .set-name { font-weight: 600; font-size: 14.5px; color: var(--ink); }
+  .set-val { margin-left: auto; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .set > summary .chev { width: 16px; height: 16px; color: var(--muted); transition: transform .15s; }
+  .set[open] > summary .chev { transform: rotate(90deg); }
+  @media (prefers-reduced-motion: reduce) { .set > summary .chev, details.more > summary .ico { transition: none; } }
+  .set-body { display: flex; flex-direction: column; gap: 14px; padding: 6px 6px 18px; }
+  .set-line { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 44px; }
+  label.set-line { cursor: pointer; }
+  .auto-pick { margin-top: 10px; padding: 12px 14px; border: 1px solid var(--accent); border-radius: var(--radius); background: var(--side); }
+  .auto-pick p { margin: 0 0 10px; font-size: 14px; line-height: 1.5; }
+  .auto-pick .btn-row { margin-top: 12px; }
+  .auto-pick code { font-size: 13px; overflow-wrap: anywhere; }
+  .set-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .set-text b { font-size: 14px; font-weight: 600; color: var(--ink); }
+  .sheet .set-text .hint, .sheet .set-body p { margin: 0; }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  details.more > summary {
+    list-style: none; display: inline-flex; align-items: center; gap: 4px; min-height: 32px;
+    font-size: 13px; font-weight: 600; color: var(--accent); cursor: pointer; border-radius: 6px;
+  }
+  details.more > summary::-webkit-details-marker { display: none; }
+  details.more > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  details.more > summary .ico { width: 15px; height: 15px; transition: transform .15s; }
+  details.more[open] > summary .ico { transform: rotate(90deg); }
+  details.more > p, details.more > ul { margin: 6px 0 8px; }
+  .sheet-foot { margin: 16px 6px 0; font-size: 13px; color: var(--muted); }
+  /* One size, one radius, one font for every button in the panel. Ordinary actions are
+     outlined; teal fill marks the chosen option only (System / Light / Dark). */
+  .sheet .btn { min-height: 40px; padding: 8px 14px; border-radius: 9px; font-size: 14px; font-weight: 600; margin: 0; }
+  .sheet .btn:not(.primary):not(.ghost) { background: transparent; border-color: var(--line-strong); color: var(--ink); }
+  .sheet .btn:not(.primary):hover { background: var(--hover); }
+  .sheet header .btn.ghost { min-height: 40px; padding: 8px; }
+  .sheet .btn.hotkey kbd { font: inherit; }
+  .sheet .btn.hotkey.recording { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  /* The sound switch: its state reads at a glance, and the whole row is the label. */
+  .switch {
+    appearance: none; -webkit-appearance: none; flex: none; position: relative; margin: 0;
+    width: 40px; height: 24px; border-radius: 999px; background: var(--line-strong); cursor: pointer; transition: background .15s;
+  }
+  .switch::after {
+    content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%;
+    background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform .15s;
+  }
+  .switch:checked { background: var(--accent); }
+  .switch:checked::after { transform: translateX(16px); }
+  .switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { .switch, .switch::after { transition: none; } }
   .sheet h3 { margin: 0 0 8px; font-size: 14px; }
   .sheet p { margin: 0 0 10px; color: var(--ink2); font-size: 14px; }
   .sheet .hint { color: var(--muted); font-size: 13px; }
@@ -403,7 +528,7 @@
   }
   .toggle { display: flex; align-items: center; gap: 10px; font-size: 14px; margin-top: 8px; }
   .toggle input { width: 16px; height: 16px; accent-color: var(--accent); }
-  .theme-row { display: flex; gap: 8px; }
+  .theme-row { display: flex; gap: 8px; flex-wrap: wrap; }
   .keys { border-collapse: collapse; font-size: 14px; color: var(--ink2); }
   .keys td { padding: 5px 14px 5px 0; vertical-align: top; }
   .keys kbd {
@@ -421,30 +546,39 @@
     }
     .side.open { transform: none; }
     .menu-btn { display: inline-flex; }
-    .top { padding: 8px 12px; }
-    .brand-tag { display: none; }
+    .top { padding: 8px 12px; gap: 8px; }
     .brand-name { font-size: 16px; }
-    .ext-callout { padding: 4px; background: transparent; }
-    .ext-text { display: none; }
-    .top .grow:last-child { display: none; }
-    .work { padding: 14px 12px 48px; }
-    .title { font-size: 19px; padding: 13px 14px; }
-    .editor { font-size: 16px; padding: 14px 14px 20px; }
-    .strip { padding: 8px 14px; }
-    .rec-btn .label { display: none; }
-    .rec-btn { padding: 11px 12px; }
+    .work { padding: 14px 16px 40px; }
+    .title { font-size: 20px; }
+    .editor { font-size: 16px; }
+    /* Touch: every control at least 44px. */
+    .btn.sm, .side .menu-item, .side-filter .btn, .tb, .note-tools .btn.icon, .folder-sel, select.lang, .lang-btn, .lang-opt, .back-btn, .sheet .btn, details.more > summary { min-height: 44px; }
+    .tb { width: 44px; height: 44px; }
+    .note-tools .btn.icon { width: 44px; }
+    .rec-key { display: none; }
+    .bar { gap: 8px; }
+    .bar .grow { display: none; }
+    .bar .lang-pick { width: auto; flex: 1 1 0; min-width: 110px; max-width: 260px; }
+    .bar .lang-pop { width: 100%; }
+    /* One row of formatting that scrolls sideways inside itself: three wrapped rows pushed
+       the text below the middle of a 320px screen. The page itself never scrolls sideways. */
+    .toolbar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    .toolbar::-webkit-scrollbar { display: none; }
+    .tb, .tb-sep { flex: none; }
+    .note-head .title { flex-basis: 100%; }
+    .note-tools { margin-left: -6px; }
     .cmd-row { flex-wrap: wrap; }
     .cmd-row input { width: 100%; }
     .note-actions { display: flex; }
   }
   /* The narrowest phones (320px): the header must fit without a sideways scroll. */
   @media (max-width: 420px) {
-    .top { gap: 8px; padding: 8px; }
+    .top { gap: 6px; padding: 8px; }
     .brand .tile { display: none; }
-    .brand, .brand-text { min-width: 0; }
     .brand-name { font-size: 15px; }
-    .ext-callout { padding: 0; }
-    .ext-top { padding: 8px 10px; }
+    .btn.outline { padding: 6px 10px; font-size: 13.5px; }
+    .btn.outline .ico { display: none; }
+    .rec-btn { padding: 10px 16px 10px 14px; }
   }
 </style>
 </head>
@@ -459,30 +593,20 @@
       <span class="tile" aria-hidden="true">
         <svg class="ico" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>
       </span>
-      <div class="brand-text">
-        <h1 class="brand-name">Voice Typing Notepad</h1>
-        <span class="brand-tag">Live speech to text in your browser</span>
-      </div>
-    </div>
-    <span class="grow"></span>
-    <!-- The first thing a visitor should understand: the extension is the product, this page
-         is the free notepad. Hence a call-out in the middle of the header, not a button in the
-         corner - asked for on 2026-09-20. -->
-    <div class="ext-callout">
-      <span class="ext-text">
-        <b>Chrome extension for typing with your voice</b>
-        <span>Dictate into Gmail, Google Docs, chats and other text fields on websites</span>
-      </span>
-      <a class="btn brand ext-top ext-link" data-position="header" href="https://chromewebstore.google.com/detail/voice-typing/bmpkbmiompmjhgfbmnhdgbfgmjchijnk?utm_source=getvoicetyping.com&amp;utm_medium=website&amp;utm_campaign=notepad_header" target="_blank" rel="noopener">
-        <svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-        Add to Chrome
-      </a>
+      <h1 class="brand-name">Voice Typing Notepad</h1>
     </div>
     <span class="grow"></span>
   </header>
 
   <div class="body">
     <aside class="side" id="side">
+      <div class="side-head">
+        <h2>Notes</h2>
+        <button class="btn soft sm" id="newNote" type="button" title="New note (Ctrl+Alt+N)">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+          New note
+        </button>
+      </div>
       <div class="side-tools">
         <input type="search" id="search" placeholder="Search notes" aria-label="Search notes">
       </div>
@@ -491,37 +615,47 @@
         <button class="btn" id="filterStarred" type="button">Favourites</button>
       </div>
       <div class="notes" id="notes"></div>
-      <nav class="side-menu" aria-label="More">
+      <div class="side-trash">
         <button class="menu-item" id="menuTrash" type="button">
           <svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 13h10l1-13"/><path d="M9 7V4h6v3"/></svg>
           Recently deleted
         </button>
-        <button class="menu-item" id="menuHelp" type="button">
-          <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5"/><path d="M12 17h.01"/></svg>
-          How it works
-        </button>
-        <button class="menu-item" id="menuWords" type="button">
-          <svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h7"/></svg>
-          Spoken punctuation
-        </button>
+      </div>
+      <nav class="side-foot" aria-label="More">
         <button class="menu-item" id="menuSettings" type="button">
           <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>
           Settings
         </button>
-        <a class="menu-item" href="https://getvoicetyping.com/privacy/" target="_blank" rel="noopener">
-          <svg class="ico" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
-          Privacy policy
-        </a>
-        <a class="menu-item" href="mailto:getvoicetyping@gmail.com">
-          <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
-          Contact us
-        </a>
+        <div class="drop-wrap">
+          <button class="menu-item" id="helpBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="helpMenu">
+            <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5"/><path d="M12 17h.01"/></svg>
+            Help
+          </button>
+          <div class="dropdown up" id="helpMenu" role="menu" aria-label="Help" hidden>
+            <button class="menu-item" id="menuHelp" type="button" role="menuitem">
+              <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5"/><path d="M12 17h.01"/></svg>
+              How it works
+            </button>
+            <a class="menu-item" role="menuitem" href="https://getvoicetyping.com/privacy/" target="_blank" rel="noopener">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
+              Privacy policy
+            </a>
+            <a class="menu-item" role="menuitem" href="mailto:getvoicetyping@gmail.com">
+              <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+              Contact us
+            </a>
+          </div>
+        </div>
       </nav>
-      <div class="promo">
-        <b>Voice Typing for Chrome</b>
-        <p>Dictate on websites the way you do here: Gmail, Google Docs, chats, forms. The same spoken punctuation and 70 languages.</p>
-        <a class="btn brand ext-link" data-position="sidebar" href="https://chromewebstore.google.com/detail/voice-typing/bmpkbmiompmjhgfbmnhdgbfgmjchijnk?utm_source=getvoicetyping.com&amp;utm_medium=website&amp;utm_campaign=notepad_sidebar" target="_blank" rel="noopener">Add to Chrome</a>
-      </div>
+      <!-- The extension is the product, this page is the free notepad. One store link, no promo
+           block (2026-12-17). In the header corner it went unnoticed, so it sits under Settings
+           and Help, where everyone who opens Settings sees it (owner, 2026-12-17). Full-colour
+           Chrome mark (asked for by the owner: the one picture that is not a Lucide line icon)
+           and two lines saying what gets added and what it does. -->
+      <a class="btn ext-cta ext-link" data-position="sidebar" href="https://chromewebstore.google.com/detail/voice-typing/bmpkbmiompmjhgfbmnhdgbfgmjchijnk?utm_source=getvoicetyping.com&amp;utm_medium=website&amp;utm_campaign=notepad_sidebar" target="_blank" rel="noopener" title="Voice Typing for Chrome: dictate into Gmail, Google Docs, chats and forms">
+        <svg class="chrome-mark" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M6.68 14A20 20 0 0 1 41.32 14L24 14A10 10 0 0 0 15.34 29Z"/><path fill="#FBBC04" d="M41.32 14A20 20 0 0 1 24 44L32.66 29A10 10 0 0 0 24 14Z"/><path fill="#34A853" d="M24 44A20 20 0 0 1 6.68 14L15.34 29A10 10 0 0 0 32.66 29Z"/><circle cx="24" cy="24" r="10" fill="#fff"/><circle cx="24" cy="24" r="8" fill="#1A73E8"/></svg>
+        <span class="ext-text"><b>Add to Chrome</b><small>Free Chrome extension</small><small>Dictate into any text field</small></span>
+      </a>
       <div class="copy">&copy; <span id="year">2026</span> New Horizon Studio</div>
     </aside>
 
@@ -531,26 +665,12 @@
           <button class="rec-btn" id="rec" aria-pressed="false">
             <span class="dot"></span>
             <span class="label" id="recLabel">Start dictation</span>
-            <span class="kbd" title="Ctrl+Q, or Ctrl+Shift+D">Ctrl+Q</span>
           </button>
+          <!-- The shortcut sits right next to the action it starts, and a click on it opens the
+               place to change it (owner, 2026-12-17). -->
+          <button class="rec-key" id="recKey" type="button" title="Keyboard shortcut for dictation. Click to change it."><kbd class="kbd">Ctrl+Q</kbd></button>
           <select class="lang" id="lang" aria-label="Recognition language"></select>
           <span class="grow"></span>
-          <button class="btn primary new-note" id="newNote" title="New note (Ctrl+Alt+N)">
-            <svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-            New note
-          </button>
-          <button class="btn icon" id="star" title="Add to favourites" aria-label="Add to favourites" aria-pressed="false">
-            <svg class="ico" viewBox="0 0 24 24"><path d="M12 3l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.8 6.1 21l1.2-6.5L2.5 9.9 9.1 9z"/></svg>
-          </button>
-          <button class="btn icon" id="copy" title="Copy note" aria-label="Copy note">
-            <svg class="ico" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
-          </button>
-          <button class="btn icon" id="download" title="Download as .txt" aria-label="Download as text file">
-            <svg class="ico" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 21h16"/></svg>
-          </button>
-          <button class="btn icon" id="delete" title="Delete note" aria-label="Delete note">
-            <svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 13h10l1-13"/><path d="M9 7V4h6v3"/></svg>
-          </button>
         </div>
 
         <div class="notice bad" id="noApi" hidden>
@@ -576,10 +696,33 @@
           page is served from a website, it asks once.
         </div>
 
-        <section class="card note-card" aria-label="Note">
-          <div class="title-row">
+        <section class="note-card" aria-label="Note">
+          <div class="note-head">
             <input class="title" id="title" placeholder="Untitled note" aria-label="Note title">
-            <select class="lang folder-sel" id="folderSel" aria-label="Folder of this note" title="Move this note to a folder"></select>
+            <div class="note-tools">
+              <select class="lang folder-sel" id="folderSel" aria-label="Folder of this note" title="Move this note to a folder"></select>
+              <button class="btn icon ghost" id="star" type="button" title="Add to favourites" aria-label="Add to favourites" aria-pressed="false">
+                <svg class="ico" viewBox="0 0 24 24"><path d="M12 3l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.8 6.1 21l1.2-6.5L2.5 9.9 9.1 9z"/></svg>
+              </button>
+              <button class="btn icon ghost" id="copy" type="button" title="Copy note text" aria-label="Copy note">
+                <svg class="ico" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+              </button>
+              <div class="drop-wrap">
+                <button class="btn icon ghost" id="noteMore" type="button" title="More" aria-label="More actions for this note" aria-haspopup="menu" aria-expanded="false" aria-controls="noteMenu">
+                  <svg class="ico" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg>
+                </button>
+                <div class="dropdown down note-menu" id="noteMenu" role="menu" aria-label="Note actions" hidden>
+                  <button class="menu-item" id="download" type="button" role="menuitem">
+                    <svg class="ico" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 21h16"/></svg>
+                    Download as .txt
+                  </button>
+                  <button class="menu-item danger" id="delete" type="button" role="menuitem">
+                    <svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 13h10l1-13"/><path d="M9 7V4h6v3"/></svg>
+                    Delete note
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
           <div class="toolbar" id="toolbar" role="toolbar" aria-label="Formatting">
             <button type="button" class="tb" data-cmd="bold" title="Bold (Ctrl+B)" aria-label="Bold"><svg class="ico" viewBox="0 0 24 24"><path d="M6 4h8a4 4 0 0 1 0 8H6z"/><path d="M6 12h9a4 4 0 0 1 0 8H6z"/></svg></button>
@@ -598,7 +741,7 @@
             <button type="button" class="tb" data-cmd="undo" title="Undo (Ctrl+Z)" aria-label="Undo"><svg class="ico" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"/></svg></button>
             <button type="button" class="tb" data-cmd="redo" title="Redo (Ctrl+Y)" aria-label="Redo"><svg class="ico" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5 5.5 5.5 0 0 0 9.5 20H13"/></svg></button>
           </div>
-          <div class="editor" id="editor" contenteditable="true" data-placeholder="Press Start dictation and speak — or just type here." spellcheck="true"></div>
+          <div class="editor" id="editor" contenteditable="true" data-placeholder="Start dictation or type here." spellcheck="true"></div>
           <div class="strip">
             <span class="live" id="live"></span>
             <span class="counts" id="counts">0 words</span>
@@ -624,7 +767,7 @@
       <ol class="steps">
         <li><span class="n">1</span><span><b>Press Start dictation</b> and allow the microphone when asked.</span></li>
         <li><span class="n">2</span><span><b>Speak naturally.</b> Each phrase appears in the note as you finish it.</span></li>
-        <li><span class="n">3</span><span><b>Say the punctuation.</b> "Comma", "full stop", "new line" become marks — the words for each language are under Spoken punctuation.</span></li>
+        <li><span class="n">3</span><span><b>Say the punctuation.</b> "Comma", "full stop", "new line" become marks — the words for each language are in Settings, under Spoken punctuation.</span></li>
         <li><span class="n">4</span><span><b>Say "scratch that"</b> to take the last phrase back out.</span></li>
         <li><span class="n">5</span><span><b>Dictation stops by itself</b> after 30 seconds of silence, or on Esc.</span></li>
       </ol>
@@ -644,6 +787,10 @@
       </p>
     </section>
     <section id="sheetWords">
+      <button class="btn small back-btn" id="wordsBack" type="button">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
+        Settings
+      </button>
       <h3>Spoken punctuation</h3>
       <p>Say the word while dictating and the mark appears. Leave a field empty to switch that one off.</p>
       <p class="hint">English and Russian come filled in. Other languages start empty — set the words your language uses.</p>
@@ -654,79 +801,132 @@
       <div id="cmdRows"></div>
       <p class="hint" style="margin-top:10px">Pick words nobody says by accident: a command word stops being typed as a word.</p>
     </section>
+    <!-- Four blocks that open on a click, each with its current value in the heading, so the
+         structure is visible at once in a narrow panel (owner's brief, 2026-12-17). The long
+         explanations sit one level further in, under "Shortcut tips" and "Storage details". -->
     <div id="sheetSettings">
-    <section>
-      <h3>Keyboard</h3>
-      <table class="keys">
-        <tr>
-          <td><button class="btn hotkey" id="hotkey" type="button" title="Click, then press the keys you want"><kbd id="hotkeyLabel">Ctrl+Q</kbd></button></td>
-          <td>start or stop dictation — click and press a new combination
-            <div class="hint" id="hotkeyHint">Needs Ctrl, Alt or Shift with a key, or an F-key. Ctrl+Shift+D always works too.</div>
-            <button class="btn small" id="hotkeyReset" type="button">Reset to Ctrl+Q</button>
-          </td>
-        </tr>
-        <tr><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>N</kbd></td><td>new note</td></tr>
-        <tr><td><kbd>Esc</kbd></td><td>stop</td></tr>
-      </table>
-      <p class="hint">Some combinations never reach a page — the browser keeps them for itself (Ctrl+T, Ctrl+W, Ctrl+N, and on Linux Ctrl+Q).</p>
-    </section>
-    <section>
-      <h3>Sound</h3>
-      <label class="toggle"><input type="checkbox" id="soundOn" checked> Short cue when dictation starts and stops</label>
-    </section>
-    <section>
-      <h3>Appearance</h3>
-      <div class="theme-row">
-        <button class="btn" data-theme="system">System</button>
-        <button class="btn" data-theme="light">Light</button>
-        <button class="btn" data-theme="dark">Dark</button>
-      </div>
-    </section>
-    <section>
-      <h3>Backup</h3>
-      <p class="hint">
-        Notes live in this browser only — there is no account yet. Clearing the browser's site data,
-        or opening the page in another browser, starts from nothing. A backup is one file with every
-        note and your punctuation words; restoring merges it into what is here and never deletes anything.
+      <!-- Its own row, not hidden inside Dictation: the owner could not find it there
+           (2026-12-17). A click goes straight to the words. -->
+      <button class="set set-link" id="menuWords" type="button">
+        <span class="set-name">Spoken punctuation</span>
+        <span class="set-val" id="valWords">English (US) · 14 words</span>
+        <svg class="ico chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+      </button>
+
+      <details class="set" id="setKeys">
+        <summary>
+          <span class="set-name">Keyboard shortcuts</span>
+          <span class="set-val" id="valKeys">Ctrl+Q</span>
+          <svg class="ico chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+        </summary>
+        <div class="set-body">
+          <div class="set-line">
+            <span class="set-text"><b>Start or stop dictation</b><span class="hint" id="hotkeyHint">Click the key, then press the combination you want</span></span>
+            <button class="btn hotkey" id="hotkey" type="button" title="Click, then press the keys you want"><kbd id="hotkeyLabel">Ctrl+Q</kbd></button>
+          </div>
+          <div class="btn-row"><button class="btn" id="hotkeyReset" type="button">Reset to Ctrl+Q</button></div>
+          <table class="keys">
+            <tr><td><kbd>Ctrl+Shift+D</kbd></td><td>start or stop dictation, always</td></tr>
+            <tr><td><kbd>Ctrl+Alt+N</kbd></td><td>new note</td></tr>
+            <tr><td><kbd>Esc</kbd></td><td>stop dictation</td></tr>
+          </table>
+          <details class="more">
+            <summary><svg class="ico" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>Shortcut tips</summary>
+            <p class="hint">A shortcut needs Ctrl, Alt or Shift with a key, or an F-key on its own — a plain letter is never taken from typing. Some combinations never reach a page, because the browser keeps them for itself: Ctrl+T, Ctrl+W, Ctrl+N, and on Linux Ctrl+Q. Ctrl+Shift+D works everywhere.</p>
+          </details>
+        </div>
+      </details>
+
+      <details class="set" id="setSound">
+        <summary>
+          <span class="set-name">Sound</span>
+          <span class="set-val" id="valSound">On</span>
+          <svg class="ico chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+        </summary>
+        <div class="set-body">
+          <label class="set-line" for="soundOn">
+            <span class="set-text"><b>Start and stop sound</b><span class="hint">A short cue when dictation starts and stops</span></span>
+            <input type="checkbox" class="switch" id="soundOn" role="switch" checked>
+          </label>
+        </div>
+      </details>
+
+      <details class="set" id="setLook">
+        <summary>
+          <span class="set-name">Appearance</span>
+          <span class="set-val" id="valTheme">System</span>
+          <svg class="ico chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+        </summary>
+        <div class="set-body">
+          <div class="btn-row theme-row" role="group" aria-label="Theme">
+            <button class="btn" data-theme="system" type="button">System</button>
+            <button class="btn" data-theme="light" type="button">Light</button>
+            <button class="btn" data-theme="dark" type="button">Dark</button>
+          </div>
+        </div>
+      </details>
+
+      <details class="set" id="setBackup">
+        <summary>
+          <span class="set-name">Backup</span>
+          <span class="set-val" id="valBackup">Automatic backup off</span>
+          <svg class="ico chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+        </summary>
+        <div class="set-body">
+          <p class="hint">Your notes are stored in this browser.</p>
+          <div class="btn-row">
+            <button class="btn" id="backupSave" type="button">Download backup</button>
+            <button class="btn" id="backupLoad" type="button">Restore from backup</button>
+            <input type="file" id="backupFile" accept="application/json,.json" hidden>
+          </div>
+          <p class="hint" id="backupStatus"></p>
+          <div class="set-line">
+            <span class="set-text"><b>Automatic backup</b><span class="hint" id="autoStatus">Off.</span></span>
+            <button class="btn" id="autoOn" type="button">Turn on</button>
+          </div>
+          <!-- Turn on shows this step first instead of opening the folder picker at once:
+               a picker out of nowhere left the owner unsure what was being asked (2026-12-17). -->
+          <div class="auto-pick" id="autoPick" hidden>
+            <p><b>Choose a folder for your backups.</b> Pick any folder on this computer, for example Documents. The browser will ask to allow saving there; after that every change to your notes is copied to the file <code>voice-typing-notes.json</code> in that folder.</p>
+            <div class="btn-row">
+              <button class="btn" id="autoPickGo" type="button">Choose folder…</button>
+              <button class="btn" id="autoPickCancel" type="button">Cancel</button>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn" id="autoResume" type="button" hidden>Resume</button>
+            <button class="btn" id="autoOff" type="button" hidden>Turn off</button>
+          </div>
+          <details class="more">
+            <summary><svg class="ico" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>Storage details</summary>
+            <p class="hint">
+              Notes live in this browser only — there is no account yet. Clearing the browser's site
+              data, or opening the page in another browser, starts from nothing. A backup is one file
+              with every note and your punctuation words; restoring merges it into what is here and
+              never deletes anything.
+            </p>
+            <p class="hint">
+              Automatic backup: pick a folder on this computer once, and every change is written there
+              as <code>voice-typing-notes.json</code> a couple of seconds after you make it.
+              Cloud-synced folders (Google Drive, OneDrive, Dropbox) work too. Chrome and Edge only.
+            </p>
+            <p class="hint"><b>When notes can be lost:</b></p>
+            <ul class="hint tight">
+              <li>Clearing the browser's history or site data ("Cookies and site data"), or a cleaner
+                extension or app doing it for you.</li>
+              <li>An incognito window: everything goes when it closes.</li>
+              <li>Another browser, another profile, another computer, or a different address of this
+                page — each has its own storage.</li>
+              <li>Reinstalling the browser or the system.</li>
+            </ul>
+          </details>
+        </div>
+      </details>
+
+      <p class="sheet-foot">
+        Notes and audio never reach us.
+        <a href="https://getvoicetyping.com/privacy/#analytics" target="_blank" rel="noopener">Privacy policy</a>
       </p>
-      <div class="theme-row">
-        <button class="btn" id="backupSave">Download backup</button>
-        <button class="btn" id="backupLoad">Restore from backup</button>
-        <input type="file" id="backupFile" accept="application/json,.json" hidden>
-      </div>
-      <p class="hint" id="backupStatus"></p>
-      <h3 style="margin-top:18px">Automatic backup</h3>
-      <p class="hint">
-        Pick a folder on this computer once, and every change is written there as
-        <code>voice-typing-notes.json</code> a couple of seconds after you make it. Cloud-synced
-        folders (Google Drive, OneDrive, Dropbox) work too. Chrome and Edge only.
-      </p>
-      <p class="hint" id="autoStatus">Off.</p>
-      <div class="theme-row">
-        <button class="btn" id="autoOn">Choose a folder…</button>
-        <button class="btn" id="autoResume" hidden>Resume</button>
-        <button class="btn" id="autoOff" hidden>Turn off</button>
-      </div>
-      <h3 style="margin-top:18px">When notes can be lost</h3>
-      <ul class="hint tight">
-        <li>Clearing the browser's history or site data ("Cookies and site data"), or a cleaner
-          extension or app doing it for you.</li>
-        <li>An incognito window: everything goes when it closes.</li>
-        <li>Another browser, another profile, another computer, or a different address of this
-          page — each has its own storage.</li>
-        <li>Reinstalling the browser or the system.</li>
-      </ul>
-    </section>
-    <section>
-      <h3>Privacy</h3>
-      <p class="hint">
-        Notes are saved in this browser's storage; we never receive them. Speech recognition is
-        done by your browser's speech service (in Chrome, Google's), which receives the audio —
-        we do not. Site statistics never include audio, text or notes. Details, and how to stop
-        your visits being counted, are in the
-        <a href="https://getvoicetyping.com/privacy/#analytics" target="_blank" rel="noopener">privacy policy</a>.
-      </p>
-    </section>
     </div>
   </div>
 </aside>

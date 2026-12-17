@@ -1185,12 +1185,15 @@
     const status = $('autoStatus');
     const on = $('autoOn'), resume = $('autoResume'), off = $('autoOff');
     $('autoPaused').hidden = autoStatus !== 'paused';
+    $('valBackup').textContent = { on: 'Automatic backup on', paused: 'Automatic backup paused', unsupported: 'Download a backup now and then' }[autoStatus] || 'Automatic backup off';
     if (!autoSupported) {
       status.textContent = 'Not available in this browser — Chrome or Edge can do it.';
       on.disabled = true; resume.hidden = true; off.hidden = true;
       return;
     }
     on.disabled = false;
+    // The explained step belongs to the off state only; once a folder is set it goes away.
+    if (autoStatus !== 'off') { $('autoPick').hidden = true; on.hidden = false; }
     const where = autoDir ? `"${autoDir.name}"` : 'a folder';
     if (autoStatus === 'on') {
       const when = autoLastAt ? ` Last written ${new Date(autoLastAt).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}.` : '';
@@ -1200,8 +1203,8 @@
       status.textContent = `Paused — the browser needs permission for ${where} again.`;
       on.textContent = 'Change folder…'; resume.hidden = false; off.hidden = false;
     } else {
-      status.textContent = 'Off.';
-      on.textContent = 'Choose a folder…'; resume.hidden = true; off.hidden = true;
+      status.textContent = 'Off. Turn it on to keep a copy of your notes in a folder on this computer.';
+      on.textContent = 'Turn on'; resume.hidden = true; off.hidden = true;
     }
   }
 
@@ -1275,7 +1278,16 @@
     storeHandle(null).catch(() => { /* nothing kept, nothing to clear */ });
   }
 
-  $('autoOn').addEventListener('click', chooseAutoFolder);
+  // Off: Turn on first explains the step and waits for Choose folder. On or paused: the
+  // button says Change folder, which is already clear, so it opens the picker directly.
+  $('autoOn').addEventListener('click', () => {
+    if (autoStatus === 'on' || autoStatus === 'paused') { chooseAutoFolder(); return; }
+    $('autoPick').hidden = false;
+    $('autoOn').hidden = true;
+    $('autoPickGo').focus();
+  });
+  $('autoPickGo').addEventListener('click', chooseAutoFolder);
+  $('autoPickCancel').addEventListener('click', () => { $('autoPick').hidden = true; $('autoOn').hidden = false; $('autoOn').focus(); });
   $('autoResume').addEventListener('click', resumeAutoBackup);
   $('autoResumeTop').addEventListener('click', resumeAutoBackup);
   $('autoOff').addEventListener('click', stopAutoBackup);
@@ -1405,6 +1417,16 @@
 
   const sheet = $('sheet');
   const sheetBack = $('sheetBack');
+  /** The Spoken punctuation row in Settings: the dictation language and how many words it has. */
+  function renderWordsValue() {
+    const code = state.lang;
+    const mine = wordsFor(code);
+    const words = mine ? Commands.withNewSlots(mine, code) : Commands.defaultWords(code);
+    const n = Object.values(words).filter((v) => String(v || '').trim()).length;
+    const lang = LANGUAGES.find((l) => l.code === code);
+    const name = lang ? lang.label : code;
+    $('valWords').textContent = n ? name + ' · ' + n + (n === 1 ? ' word' : ' words') : name + ' · not set';
+  }
   /**
    * Both menu entries open the same sheet; the argument only decides which section is
    * scrolled into view. One sheet rather than two, so there is one place to close.
@@ -1418,6 +1440,7 @@
     const titles = { sheetWords: 'Spoken punctuation', sheetSettings: 'Settings', sheetHelp: 'How it works' };
     for (const id of Object.keys(titles)) $(id).hidden = id !== which;
     $('sheetTitle').textContent = titles[which];
+    if (which === 'sheetSettings') renderWordsValue();
     if (which === 'sheetWords') {
       cmdLangSelect.value = state.lang;
       renderCommandRows();
@@ -1429,7 +1452,10 @@
   function closeSheet() { sheet.classList.remove('open'); sheetBack.classList.remove('open'); stopHotkeyRecording(); }
   $('menuHelp').addEventListener('click', () => openSheet('sheetHelp'));
   $('menuTrash').addEventListener('click', showTrash);
+  // Spoken punctuation is a setting (owner, 2026-12-17): its button is in Settings, and the
+  // words panel has its way back there.
   $('menuWords').addEventListener('click', () => openSheet('sheetWords'));
+  $('wordsBack').addEventListener('click', () => openSheet('sheetSettings'));
   $('menuSettings').addEventListener('click', () => openSheet('sheetSettings'));
   $('closeSheet').addEventListener('click', closeSheet);
   sheetBack.addEventListener('click', closeSheet);
@@ -1437,8 +1463,10 @@
   function applyTheme() {
     if (state.theme === 'system') document.documentElement.removeAttribute('data-theme');
     else document.documentElement.setAttribute('data-theme', state.theme);
+    $('valTheme').textContent = { system: 'System', light: 'Light', dark: 'Dark' }[state.theme] || 'System';
     for (const b of document.querySelectorAll('[data-theme]')) {
       if (b.tagName === 'BUTTON') b.classList.toggle('primary', b.dataset.theme === state.theme);
+      if (b.tagName === 'BUTTON') b.setAttribute('aria-pressed', b.dataset.theme === state.theme ? 'true' : 'false');
     }
   }
   for (const b of document.querySelectorAll('.theme-row [data-theme]')) {
@@ -1447,7 +1475,14 @@
 
   const soundOn = $('soundOn');
   soundOn.checked = state.sound;
-  soundOn.addEventListener('change', () => { state.sound = soundOn.checked; save(true); });
+  // The Settings headings show the current value, so nobody has to open every block.
+  const renderSound = () => { soundOn.checked = state.sound; $('valSound').textContent = state.sound ? 'On' : 'Off'; };
+  renderSound();
+  soundOn.addEventListener('change', () => { state.sound = soundOn.checked; save(true); renderSound(); });
+  $('recKey').addEventListener('click', () => {
+    openSheet('sheetSettings');
+    $('setKeys').open = true;
+  });
 
   /* ---------- side drawer on small screens ---------- */
 
@@ -1457,6 +1492,56 @@
   document.addEventListener('click', (e) => {
     if (side.classList.contains('open') && !side.contains(e.target) && e.target !== $('menuBtn') && !$('menuBtn').contains(e.target)) closeSide();
   });
+  // On a phone the list is a drawer; a new note should be on screen, not behind it.
+  $('newNote').addEventListener('click', closeSide);
+
+  /* ---------- the two static dropdowns (2026-12-17 redesign) ----------
+   *
+   * Help (How it works, Spoken punctuation, Privacy, Contact) and the note's ⋯ menu
+   * (Download, Delete). The items are the same elements as before, written in the HTML,
+   * so their own handlers and the links work unchanged; this only opens and closes them.
+   */
+  const dropdowns = [];
+  function closeDropdowns(except) {
+    for (const d of dropdowns) if (d !== except) d.close();
+  }
+  function wireDropdown(trigger, panel) {
+    const d = {
+      close() { panel.hidden = true; trigger.setAttribute('aria-expanded', 'false'); },
+      isOpen() { return !panel.hidden; },
+      trigger,
+    };
+    trigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = panel.hidden;
+      closeDropdowns();
+      if (!open) return;
+      closeMenu();
+      panel.hidden = false;
+      trigger.setAttribute('aria-expanded', 'true');
+    });
+    // Any item, once used, closes the menu; its own handler has already run.
+    panel.addEventListener('click', (e) => { if (e.target.closest('button, a')) d.close(); });
+    dropdowns.push(d);
+  }
+  wireDropdown($('helpBtn'), $('helpMenu'));
+  wireDropdown($('noteMore'), $('noteMenu'));
+  document.addEventListener('click', (e) => {
+    for (const d of dropdowns) {
+      if (d.isOpen() && !d.trigger.parentElement.contains(e.target)) d.close();
+    }
+  });
+  // Esc closes an open dropdown first, and only that: it must not also stop dictation.
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const open = dropdowns.find((d) => d.isOpen());
+    if (!open) return;
+    open.close();
+    // Back to the button only if focus was in the menu: never pull the caret out of the note.
+    if (open.trigger.parentElement.contains(document.activeElement)) open.trigger.focus();
+    e.stopPropagation();
+  }, true);
+  window.addEventListener('resize', () => closeDropdowns());
 
   /* ---------- keep the caret in the note ----------
    *
@@ -1464,7 +1549,7 @@
    * inserted at the caret, and a caret that just left the editor would drop the phrase on
    * the button instead. Same rule the extension's panel lives by.
    */
-  for (const el of document.querySelectorAll('.bar button, .bar select, .side button')) {
+  for (const el of document.querySelectorAll('.bar button, .bar select, .side button, .note-tools button')) {
     el.addEventListener('mousedown', (e) => { if (el.tagName === 'BUTTON') e.preventDefault(); });
   }
 
@@ -1491,7 +1576,7 @@
     listening = on;
     recBtn.classList.toggle('on', on);
     recBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-    recLabel.textContent = on ? 'Stop' : 'Start dictation';
+    recLabel.textContent = on ? 'Stop dictation' : 'Start dictation';
     // Only the start message lives here. Clearing on stop is stopRecognition's decision,
     // because an error that stopped dictation has to stay on screen to be read - the first
     // version wiped it in the same breath it was shown.
@@ -1711,9 +1796,10 @@
 
   function renderHotkey() {
     $('hotkeyLabel').textContent = recordingHotkey ? 'Press keys…' : state.hotkey;
-    for (const el of document.querySelectorAll('.rec-btn .kbd')) {
+    $('valKeys').textContent = state.hotkey;
+    for (const el of document.querySelectorAll('#recKey .kbd')) {
       el.textContent = state.hotkey;
-      el.title = state.hotkey + ', or Ctrl+Shift+D';
+      el.title = state.hotkey + ', or Ctrl+Shift+D. Click to change it.';
     }
     hotkeyBtn.classList.toggle('recording', recordingHotkey);
   }
@@ -1772,18 +1858,190 @@
     save(true);
   });
 
+  /* ---------- language picker: search by typing, recent languages on top ----------
+   *
+   * The native <select> could not be searched and buried the languages people use among
+   * seventy others (owner, 2026-12-17: "should work like the extension"). The selects stay
+   * in the page, hidden, as the single source of the value - everything else still reads
+   * select.value and listens for 'change' - and this list is drawn over them:
+   *  - the last three languages used come first, then a divider, then all of them;
+   *  - typing filters on the start of any word of the name, or on the code (the extension's
+   *    rule: "r" must not find French by its inner letter), and a search shows one flat list;
+   *  - a letter typed on the closed button opens the list with that letter already searched;
+   *  - arrows move, Enter picks, Esc closes without stopping dictation.
+   * While dictating, the caret in the note is remembered on open and put back on close, so
+   * the next phrase still lands where it was going.
+   */
+  function langMatches(l, q) {
+    if (!q) return true;
+    const s = q.toLowerCase();
+    const words = l.label.toLowerCase().split(/[^\p{L}]+/u).filter(Boolean);
+    return words.some((w) => w.startsWith(s)) || l.code.toLowerCase().startsWith(s);
+  }
+
+  const pickers = [];
+
+  function makeLangPicker(select, label) {
+    const wrap = document.createElement('div');
+    wrap.className = 'lang-pick';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'lang-btn';
+    btn.setAttribute('aria-haspopup', 'listbox');
+    btn.setAttribute('aria-expanded', 'false');
+    btn.setAttribute('aria-label', label);
+    btn.innerHTML = '<span class="lang-cur"></span><svg class="ico" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';
+    const pop = document.createElement('div');
+    pop.className = 'lang-pop';
+    pop.hidden = true;
+    pop.innerHTML = '<div class="lang-find"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16 16l4 4"/></svg>'
+      + '<input type="text" placeholder="Search languages" autocomplete="off" spellcheck="false"></div>'
+      + '<div class="lang-list" role="listbox"></div>';
+    const input = pop.querySelector('input');
+    input.setAttribute('aria-label', 'Search languages');
+    const list = pop.querySelector('.lang-list');
+    list.setAttribute('aria-label', label);
+    select.hidden = true;
+    select.tabIndex = -1;
+    select.after(wrap);
+    wrap.append(btn, pop);
+
+    let active = 0;
+    let caret = null; // the note's selection when the list opened
+
+    const refresh = () => {
+      const l = LANGUAGES.find((x) => x.code === select.value);
+      btn.querySelector('.lang-cur').textContent = l ? l.label : select.value;
+    };
+    // A programmatic select.value = ... fires no event; this keeps the button in step anyway.
+    const desc = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+    Object.defineProperty(select, 'value', {
+      configurable: true,
+      get() { return desc.get.call(this); },
+      set(v) { desc.set.call(this, v); refresh(); },
+    });
+
+    function rows() { return Array.from(list.querySelectorAll('.lang-opt')); }
+    function mark() {
+      rows().forEach((r, i) => r.classList.toggle('active', i === active));
+      const r = rows()[active];
+      if (r) { r.scrollIntoView({ block: 'nearest' }); input.setAttribute('aria-activedescendant', r.id); }
+    }
+    function build() {
+      const q = input.value.trim();
+      list.textContent = '';
+      const top = q ? [] : state.recent.filter((c) => LANGUAGES.some((l) => l.code === c)).slice(0, 3);
+      const add = (l) => {
+        const o = document.createElement('div');
+        o.className = 'lang-opt' + (l.code === select.value ? ' current' : '');
+        o.id = select.id + '-opt-' + l.code;
+        o.setAttribute('role', 'option');
+        o.setAttribute('aria-selected', String(l.code === select.value));
+        o.dataset.code = l.code;
+        o.innerHTML = '<span class="tick"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span><span class="name"></span><span class="code"></span>';
+        o.querySelector('.name').textContent = l.label;
+        o.querySelector('.code').textContent = l.code;
+        o.addEventListener('mousedown', (e) => e.preventDefault());
+        o.addEventListener('click', () => choose(l.code));
+        list.appendChild(o);
+      };
+      for (const c of top) add(LANGUAGES.find((l) => l.code === c));
+      if (top.length) { const hr = document.createElement('div'); hr.className = 'lang-rule'; list.appendChild(hr); }
+      for (const l of LANGUAGES) if (!top.includes(l.code) && langMatches(l, q)) add(l);
+      if (!list.children.length) {
+        const none = document.createElement('div');
+        none.className = 'lang-none';
+        none.textContent = 'No language matches “' + q + '”';
+        list.appendChild(none);
+      }
+      const all = rows();
+      const cur = all.findIndex((r) => r.dataset.code === select.value);
+      active = q ? 0 : Math.max(0, cur);
+      mark();
+    }
+    function open(initial) {
+      for (const p of pickers) if (p !== api) p.close(false);
+      const sel = window.getSelection();
+      caret = sel && sel.rangeCount && editor.contains(sel.getRangeAt(0).startContainer) ? sel.getRangeAt(0).cloneRange() : null;
+      input.value = initial || '';
+      pop.hidden = false;
+      btn.setAttribute('aria-expanded', 'true');
+      build();
+      input.focus();
+    }
+    function close(restore = true) {
+      if (pop.hidden) return;
+      pop.hidden = true;
+      btn.setAttribute('aria-expanded', 'false');
+      if (!restore) { caret = null; return; }
+      if (caret) {
+        editor.focus();
+        const sel = window.getSelection();
+        sel.removeAllRanges(); sel.addRange(caret);
+      } else {
+        btn.focus();
+      }
+      caret = null;
+    }
+    function choose(code) {
+      close();
+      if (code === select.value) return;
+      select.value = code;
+      select.dispatchEvent(new Event('change'));
+    }
+
+    btn.addEventListener('click', () => (pop.hidden ? open('') : close()));
+    btn.addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.altKey || e.metaKey) return;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); open(''); return; }
+      if (e.key.length === 1 && e.key !== ' ') { e.preventDefault(); open(e.key); }
+    });
+    input.addEventListener('input', build);
+    input.addEventListener('keydown', (e) => {
+      const n = rows().length;
+      if (e.key === 'ArrowDown') { e.preventDefault(); if (n) { active = (active + 1) % n; mark(); } }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); if (n) { active = (active - 1 + n) % n; mark(); } }
+      else if (e.key === 'Home' && !input.value) { e.preventDefault(); active = 0; mark(); }
+      else if (e.key === 'End' && !input.value) { e.preventDefault(); active = Math.max(0, n - 1); mark(); }
+      else if (e.key === 'Enter') { e.preventDefault(); const r = rows()[active]; if (r) choose(r.dataset.code); }
+      else if (e.key === 'Tab') close(false);
+    });
+
+    const api = { select, wrap, btn, pop, input, open, close, refresh, isOpen: () => !pop.hidden };
+    pickers.push(api);
+    refresh();
+    return api;
+  }
+
+  const langPicker = makeLangPicker(langSelect, 'Recognition language');
+  const cmdLangPicker = makeLangPicker(cmdLangSelect, 'Language for spoken punctuation');
+
+  // Esc closes an open list and nothing else: the page's own Esc stops dictation, and
+  // someone who opened the list by mistake must not lose the recording. Capture phase, so
+  // it runs before that handler.
+  window.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const p = pickers.find((x) => x.isOpen());
+    if (!p) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    p.close();
+  }, true);
+  document.addEventListener('mousedown', (e) => {
+    for (const p of pickers) if (p.isOpen() && !p.wrap.contains(e.target)) p.close(false);
+  });
+
   /* ---------- boot ---------- */
 
   $('year').textContent = String(new Date().getFullYear());
   applyTheme();
   fillLanguages(langSelect, true);
-  fillLanguages(cmdLangSelect, false);
+  fillLanguages(cmdLangSelect, true);
   // The editor lives in the sheet and is filled when the sheet opens, on the language being
   // dictated. Filled once here too, so a test - or a user - reaching it before opening the
   // sheet sees the right words.
   cmdLangSelect.value = state.lang;
   renderCommandRows();
-  langSelect.addEventListener('change', () => { cmdLangSelect.value = state.lang; renderCommandRows(); });
+  langSelect.addEventListener('change', () => { fillLanguages(cmdLangSelect, true); cmdLangSelect.value = state.lang; renderCommandRows(); });
 
   // Chrome cannot remember permissions for a file:// address, so it asks for the microphone
   // on every start there. That is the address the page is opened from while it is being
