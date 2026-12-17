@@ -1,8 +1,8 @@
 /**
  * Site statistics for getvoicetyping.com - GoatCounter, aggregate counts, no banner.
  *
- * Shared by every page of the site (/, /privacy/, /welcome/, /feedback/, /uninstalled/), loaded
- * with `defer`. The two form pages embed a Google Form in a cross-origin frame: they can see
+ * Shared by every page of the site (/, /privacy/, /welcome/, /feedback/, /uninstalled/, /suggestions/), loaded
+ * with `defer`. The three form pages embed a Google Form in a cross-origin frame: they can see
  * only that the frame reloaded after Submit, never what was typed in it.
  * See tech_instructions.md, "Сайт: статистика GoatCounter".
  *
@@ -49,8 +49,8 @@
     switch (name) {
       case 'extension_store_click':
         return ['header', 'sidebar', 'uninstalled'].includes(d.position) ? `store-click-${d.position}` : null;
-      case 'form_sent': // /feedback/ and /uninstalled/: the Google Form frame reloaded after Submit
-        return ['feedback', 'uninstall'].includes(d.form) ? `${d.form}-form-sent` : null;
+      case 'form_sent': // /feedback/, /uninstalled/, /suggestions/: the Google Form frame reloaded after Submit
+        return ['feedback', 'uninstall', 'suggestion'].includes(d.form) ? `${d.form}-form-sent` : null;
       case 'dictation_started': return 'dictation-started';
       case 'dictation_success': return 'dictation-success';
       case 'dictation_error':
