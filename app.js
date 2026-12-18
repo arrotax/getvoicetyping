@@ -1208,6 +1208,50 @@
     }
   }
 
+  /*
+   * Daily copies (owner, 2026-12-18). The main file is overwritten on every save, so a
+   * mistake - a note's text wiped by accident - reaches the backup two seconds later. Once a
+   * day, at the first save of that day, the same content also goes to a dated file, and only
+   * the last AUTO_DAYS of those are kept. A dated file that already exists is never rewritten:
+   * it is the state as the day began, which is the point of having it.
+   * Pruning deletes only names that match AUTO_DAILY_RE exactly; nothing else in the folder
+   * is ever touched. Failures here are logged and do not count as a failed backup: the main
+   * file was written.
+   */
+  const AUTO_DAYS = 7;
+  const AUTO_DAILY_RE = /^voice-typing-notes-(\d{4}-\d{2}-\d{2})\.json$/;
+  let autoDailyDate = '';      // the day whose dated copy is known to exist, this visit
+
+  function localDay(t = new Date()) {
+    const p = (n) => String(n).padStart(2, '0');
+    return `${t.getFullYear()}-${p(t.getMonth() + 1)}-${p(t.getDate())}`;
+  }
+
+  async function writeDailyCopy(dir, payload) {
+    const day = localDay();
+    if (autoDailyDate === day) return;
+    const name = `voice-typing-notes-${day}.json`;
+    try {
+      let exists = true;
+      try { await dir.getFileHandle(name); } catch { exists = false; }
+      if (!exists) {
+        const file = await dir.getFileHandle(name, { create: true });
+        const w = await file.createWritable();
+        await w.write(payload);
+        await w.close();
+      }
+      autoDailyDate = day;
+      const dated = [];
+      for await (const entry of dir.values()) {
+        if (entry.kind === 'file' && AUTO_DAILY_RE.test(entry.name)) dated.push(entry.name);
+      }
+      dated.sort().reverse(); // ISO dates sort as text; newest first
+      for (const old of dated.slice(AUTO_DAYS)) await dir.removeEntry(old);
+    } catch (e) {
+      console.warn('Voice Typing notepad: daily backup copy failed', e);
+    }
+  }
+
   async function writeAutoBackup(force) {
     if (!autoDir) return false;
     const payload = JSON.stringify(makeBackup(), null, 2);
@@ -1222,6 +1266,7 @@
       await w.write(payload);
       await w.close();
       autoLastPayload = body;
+      await writeDailyCopy(autoDir, payload);
       autoLastAt = now();
       autoError = '';
       autoStatus = 'on';
@@ -1250,6 +1295,7 @@
       return; // the picker was closed
     }
     autoDir = dir;
+    autoDailyDate = ''; // a new folder gets its own dated copy
     autoStatus = 'on';
     renderAutoBackup();
     await writeAutoBackup(true);
@@ -1270,6 +1316,7 @@
 
   async function stopAutoBackup() {
     autoDir = null;
+    autoDailyDate = '';
     autoStatus = 'off';
     autoLastPayload = '';
     autoError = '';

@@ -887,7 +887,7 @@
           <!-- Turn on shows this step first instead of opening the folder picker at once:
                a picker out of nowhere left the owner unsure what was being asked (2026-12-17). -->
           <div class="auto-pick" id="autoPick" hidden>
-            <p><b>Choose a folder for your backups.</b> Pick any folder on this computer, for example Documents. The browser will ask to allow saving there; after that every change to your notes is copied to the file <code>voice-typing-notes.json</code> in that folder.</p>
+            <p><b>Choose a folder for your backups.</b> Pick any folder on this computer, for example Documents. The browser will ask to allow saving there; after that every change to your notes is copied to the file <code>voice-typing-notes.json</code> in that folder, plus a dated copy once a day (the last 7 days are kept).</p>
             <div class="btn-row">
               <button class="btn" id="autoPickGo" type="button">Choose folder…</button>
               <button class="btn" id="autoPickCancel" type="button">Cancel</button>
@@ -910,6 +910,26 @@
               as <code>voice-typing-notes.json</code> a couple of seconds after you make it.
               Cloud-synced folders (Google Drive, OneDrive, Dropbox) work too. Chrome and Edge only.
             </p>
+            <!-- How often it writes, asked by the owner 2026-12-18. Mirrors AUTO_DELAY_MS and
+                 writeAutoBackup in app.js: keep the two in step. -->
+            <p class="hint"><b>How often it saves:</b></p>
+            <ul class="hint tight">
+              <li>There is no schedule: it saves after each change — text, title, folder,
+                favourite, deleting or restoring a note, your punctuation words.</li>
+              <li>About 2 seconds after you stop typing or dictating. While you keep going, it
+                waits for the next pause instead of saving every letter.</li>
+              <li>If nothing has changed, the file is not touched.</li>
+              <li>Once right away, when you choose the folder.</li>
+              <li>Only while this page is open. A change made in the last 2 seconds before you
+                close the tab may miss the file; it is still kept in the browser and goes into the
+                file with the next save.</li>
+              <li>When you open the page again, Chrome may ask for the folder once more. Until you
+                press <b>Resume</b>, automatic backup is paused.</li>
+              <li>The main file is overwritten each time. Besides it, once a day, at the first save of
+                that day, a dated copy is kept — <code>voice-typing-notes-2026-12-18.json</code> — and
+                not touched again that day. The last 7 days are kept; older dated copies are
+                deleted. Nothing else in the folder is touched.</li>
+            </ul>
             <p class="hint"><b>When notes can be lost:</b></p>
             <ul class="hint tight">
               <li>Clearing the browser's history or site data ("Cookies and site data"), or a cleaner
